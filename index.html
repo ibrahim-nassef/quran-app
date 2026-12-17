@@ -1037,11 +1037,12 @@ function selectAyah(idx, scroll){
     el.classList.toggle("sel", +el.getAttribute("data-ayah-idx") === idx);
   });
   var a = reader.ayahs[idx], t = reader.tafsir[idx];
-  var text = idx === 0 ? stripBasmala(a.text, reader.surah) : a.text;
-  var fav = isAyahFav(reader.surah, a.numberInSurah);
+  var surahNum = a.surah ? a.surah.number : reader.surah;
+  var text = a.numberInSurah === 1 ? stripBasmala(a.text, surahNum) : a.text;
+  var fav = isAyahFav(surahNum, a.numberInSurah);
   $("ayah-panel").innerHTML =
     '<div class="card ayah-panel">'+
-    '<div class="ref">سورة '+esc(surahName(reader.surah))+" — الآية "+arNum(a.numberInSurah)+"</div>"+
+    '<div class="ref">سورة '+esc(surahName(surahNum))+" — الآية "+arNum(a.numberInSurah)+"</div>"+
     '<div class="txt">'+esc(text)+"</div>"+
     (t ? '<div class="tafsir"><b>التفسير الميسر:</b> '+esc(t.text)+"</div>" : "")+
     '<div class="actions">'+
@@ -1052,24 +1053,24 @@ function selectAyah(idx, scroll){
     "</div></div>";
   $("ap-play").addEventListener("click", function(){
     playAudio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.number+".mp3",
-      "سورة "+surahName(reader.surah)+" — الآية "+arNum(a.numberInSurah), "مشاري راشد العفاسي", null);
+      "سورة "+surahName(surahNum)+" — الآية "+arNum(a.numberInSurah), "مشاري راشد العفاسي", null);
   });
   $("ap-play-from").addEventListener("click", function(){ playAyahAt(idx); });
   $("ap-fav").addEventListener("click", function(){
-    if (isAyahFav(reader.surah, a.numberInSurah)){
-      state.ayahFavs = state.ayahFavs.filter(function(f){ return !(f.surah===reader.surah && f.num===a.numberInSurah); });
+    if (isAyahFav(surahNum, a.numberInSurah)){
+      state.ayahFavs = state.ayahFavs.filter(function(f){ return !(f.surah===surahNum && f.num===a.numberInSurah); });
       toast("اتشالت من المفضلة");
     } else {
-      state.ayahFavs.unshift({ surah:reader.surah, num:a.numberInSurah, text:text });
+      state.ayahFavs.unshift({ surah:surahNum, num:a.numberInSurah, text:text });
       toast("اتضافت للمفضلة ⭐");
     }
     selectAyah(idx, false);
   });
   $("ap-copy").addEventListener("click", function(){
-    copyText(text + " ﴿سورة " + surahName(reader.surah) + " — الآية " + a.numberInSurah + "﴾");
+    copyText(text + " ﴿سورة " + surahName(surahNum) + " — الآية " + a.numberInSurah + "﴾");
   });
   if (scroll){
-    var el = $("ayah-"+a.numberInSurah);
+    var el = document.querySelector('[data-ayah-idx="'+idx+'"]');
     if (el) setTimeout(function(){ el.scrollIntoView({ block:"center", behavior:"smooth" }); }, 80);
   }
 }
@@ -1083,11 +1084,12 @@ function playAyahAt(idx){
     clearAyahPlaying(); updateToggle(); return;
   }
   var a = reader.ayahs[idx];
+  var surahNum = a.surah ? a.surah.number : reader.surah;
   playAudio("https://cdn.islamic.network/quran/audio/128/ar.alafasy/"+a.number+".mp3",
-    "سورة "+surahName(reader.surah)+" — الآية "+arNum(a.numberInSurah), "مشاري راشد العفاسي",
-    { kind:"ayahs", idx:idx, surah:reader.surah });
+    "سورة "+surahName(surahNum)+" — الآية "+arNum(a.numberInSurah), "مشاري راشد العفاسي",
+    { kind:"ayahs", idx:idx, surah:surahNum });
   clearAyahPlaying();
-  var el = $("ayah-"+a.numberInSurah);
+  var el = document.querySelector('[data-ayah-idx="'+idx+'"]');
   if (el){
     el.classList.add("playing");
     el.scrollIntoView({ block:"center", behavior:"smooth" });
@@ -1717,10 +1719,20 @@ loadHadithOfDay();
 .khatma-bar{height:12px;background:#8883;border-radius:999px;overflow:hidden;margin:10px 0}
 .khatma-bar i{display:block;height:100%;background:linear-gradient(90deg,#0a7a5c,var(--gold,#c9a227));transition:.3s}
 .rem-card select{padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700}
+.khatma-tile{width:100%;text-align:right;border:none;cursor:pointer;color:#fff;border-radius:26px;padding:20px;margin-top:14px;background:linear-gradient(145deg,#5b4a72,#2e2a4a);box-shadow:var(--shadow-card);display:block}
+.khatma-tile .kt-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.khatma-tile .kt-title{font-size:1.45rem;font-weight:800}
+.khatma-tile .kt-sub{opacity:.88;margin-top:4px}
+.khatma-tile .khatma-bar{background:#ffffff33}
+.khatma-tile .kt-all{background:#ffffff26;color:#fff;border:1px solid #ffffff55;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+.kh-reader-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin:14px 0}
+.kh-reader-bar .kh-done-btn{background:linear-gradient(145deg,#0a7a5c,#075f47);color:#fff;border:none;border-radius:999px;padding:12px 20px;font-weight:800;font-size:1.05rem;cursor:pointer}
+.kh-reader-bar .kh-undo-btn{background:none;border:1px solid var(--border);color:var(--dim);border-radius:999px;padding:10px 16px;font-weight:700;cursor:pointer}
+.juz-surah-h{text-align:center;font-family:"Amiri",serif;font-size:1.5rem;font-weight:700;color:var(--gold);margin:26px 0 6px}
 </style>
 
 <script>
-/* ADHAN-SALAWAT-KHATMA v1.5 */
+/* ADHAN-SALAWAT-KHATMA v1.6 */
 (function(){
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
  function jget(k,d){try{var v=JSON.parse(ls(k)||"null");return v==null?d:v}catch(e){return d}}
@@ -1805,8 +1817,8 @@ loadHadithOfDay();
    '<span>المساء</span><input type="time" id="rem-adhkar-pm" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700"></div>'+
   (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لازم توافق على إذن الإشعارات عشان التذكيرات توصلك</span><button class="btn-gold" id="rem-perm">تفعيل الإشعارات</button></div>':"")+
   (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لو الأذان اتأخر، فعّل «المنبهات الدقيقة» من إعدادات أندرويد</span><button class="btn-gold" id="rem-exact">فتح الإعداد</button></div>':"");
- var hero=home.querySelector(".hero-emerald");
- if(hero&&hero.nextSibling)home.insertBefore(card,hero.nextSibling);else home.appendChild(card);
+ var holder=document.createElement("div");holder.id="rem-holder";holder.hidden=true;
+ document.body.appendChild(holder);holder.appendChild(card);
  function syncUI(){document.getElementById("rem-adhan").checked=cfg.adhan;
    document.getElementById("rem-salawat").checked=cfg.salawat;
    document.getElementById("rem-muezzin").value=cfg.muezzin;
@@ -1842,7 +1854,7 @@ loadHadithOfDay();
  if(cs)cs.addEventListener("change",function(){setTimeout(fetchWeekTimes,300)});
  fetchWeekTimes(); applyReminders();
 
- // ---- Khatma tracker ----
+ // ---- Khatma: tile on home opens reading directly; full grid on its own page ----
  var kh=jget("qr-khatma",{done:{},days:[],wird:1,started:null,completed:0});
  function saveKh(){ls("qr-khatma",JSON.stringify(kh))}
  function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
@@ -1852,53 +1864,242 @@ loadHadithOfDay();
    while(true){var k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
      if(set[k]){n++;d.setDate(d.getDate()-1)}else break;}
    return n;}
+ function arN(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})}
+ /* بداية كل جزء: [رقم السورة, رقم الآية] */
+ var JUZ_START=[[1,1],[2,142],[2,253],[3,93],[4,24],[4,148],[5,82],[6,111],[7,88],[8,41],
+  [9,93],[11,6],[12,53],[15,1],[17,1],[18,75],[21,1],[23,1],[25,21],[27,56],
+  [29,46],[33,31],[36,28],[39,32],[41,47],[46,1],[51,31],[58,1],[67,1],[78,1]];
+ function doneCount(){return Object.keys(kh.done).filter(function(k){return kh.done[k]}).length}
+ function nextJuz(){for(var i=1;i<=30;i++)if(!kh.done[i])return i;return null}
+
  var kcard=document.createElement("div");kcard.className="rem-card";kcard.id="khatma-card";
- card.after(kcard);
+ holder.appendChild(kcard);
+ /* بلاطة الختمة في الرئيسية: دوس تفتح القراءة على طول، من غير شبكة أجزاء */
+ var tile=document.createElement("div");tile.className="khatma-tile";tile.id="khatma-tile";
+ tile.setAttribute("role","button");tile.setAttribute("tabindex","0");
+ tile.setAttribute("aria-label","الختمة — ابدأ القراءة");
+ var contBtn=document.getElementById("wq-continue");
+ if(contBtn)contBtn.after(tile);
+ else{var heroEl=home.querySelector(".hero-emerald");if(heroEl)heroEl.after(tile);else home.appendChild(tile);}
+
+ function rescueCards(){[card,kcard].forEach(function(c){
+   if(c.parentNode&&c.parentNode.id==="more-body")holder.appendChild(c);});}
+ function openCustomPage(id,title,sub,node){
+   rescueCards();
+   if(typeof goTab==="function")goTab("more");
+   if(typeof state!=="undefined")state.moreView=id;
+   document.getElementById("more-home").hidden=true;
+   document.getElementById("more-detail").hidden=false;
+   document.getElementById("more-title").textContent=title;
+   document.getElementById("more-sub").textContent=sub;
+   var body=document.getElementById("more-body");body.innerHTML="";body.appendChild(node);
+   window.scrollTo(0,0);
+ }
+ function openSettingsPage(){openCustomPage("custom-settings","الأذان والإشعارات",
+   "الأذان والتذكيرات والصلاة على النبي ﷺ",card);}
+ function openKhatmaPage(){drawKhatma();openCustomPage("custom-khatma","الختمة",
+   "دوس على أي جزء واقرأه في المصحف",kcard);}
+ if(typeof openMore==="function"){var origOpenMore=openMore;
+   openMore=function(id){rescueCards();origOpenMore(id);};}
+ /* مداخل الصفحات المنفصلة من قائمة «المزيد» + زر جرس في الرئيسية */
+ var moreMenu=document.getElementById("more-menu");
+ if(moreMenu){
+   [["khatma","الختمة","اقرأ وردك وختم المصحف جزء جزء","i-book",openKhatmaPage],
+    ["settings","الأذان والإشعارات","الأذان والتذكيرات والصلاة على النبي ﷺ","i-clock",openSettingsPage]
+   ].forEach(function(m){
+     var b=document.createElement("button");b.className="menu-row";b.setAttribute("data-custom-more",m[0]);
+     b.innerHTML=icon(m[3])+'<span class="grow"><span class="t">'+m[1]+'</span><br><span class="s">'+m[2]+'</span></span>'+icon("i-chev");
+     b.onclick=m[4];moreMenu.appendChild(b);
+   });
+ }
+ var tools=home.querySelector(".wq-tools");
+ if(tools&&!document.getElementById("wq-bell-btn")){
+   var bell=document.createElement("button");bell.className="wq-iconbtn";bell.id="wq-bell-btn";
+   bell.textContent="🔔";bell.setAttribute("aria-label","الأذان والإشعارات");
+   bell.onclick=openSettingsPage;tools.appendChild(bell);
+ }
+
  function drawKhatma(){
-   var doneCount=Object.keys(kh.done).filter(function(k){return kh.done[k]}).length;
-   var pct=Math.round(doneCount/30*100);
+   var dc=doneCount(),pct=Math.round(dc/30*100),nx=nextJuz();
    var next=[];for(var i=1;i<=30&&next.length<kh.wird;i++)if(!kh.done[i])next.push(i);
-   var ar=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
-   kcard.innerHTML='<h2 class="section-h" style="margin-top:0">📖 متتبع الختمة</h2>'+
+   tile.innerHTML='<div class="kt-top"><span class="kt-title">📖 الختمة</span>'+
+    '<button class="kt-all" id="kh-all">كل الأجزاء</button></div>'+
+    '<div class="kt-sub">'+(nx?("وردك الجاي: الجزء "+arN(nx)+" — دوس وابدأ القراءة على طول ‹")
+      :"🎉 خلصت الختمة كلها! دوس شوف دعاء الختم")+'</div>'+
+    '<div class="khatma-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="kt-sub">خلصت '+arN(dc)+' من ٣٠ جزء ('+arN(pct)+'٪)'+
+    (streak()?' &nbsp;•&nbsp; 🔥 سلسلة '+arN(streak())+' يوم':'')+
+    (kh.completed?' &nbsp;•&nbsp; 🏆 '+arN(kh.completed)+' ختمة':'')+'</div>';
+   var all=document.getElementById("kh-all");
+   if(all)all.onclick=function(e){e.stopPropagation();openKhatmaPage();};
+   kcard.innerHTML='<h2 class="section-h" style="margin-top:0">📖 الختمة</h2>'+
     '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">'+
-    '<span>خلصت <b>'+ar(doneCount)+'</b> من ٣٠ جزء ('+ar(pct)+'٪)</span>'+
-    '<span>🔥 سلسلة: <b>'+ar(streak())+'</b> يوم</span>'+
-    (kh.completed?'<span>🏆 ختمات كاملة: <b>'+ar(kh.completed)+'</b></span>':"")+'</div>'+
+    '<span>خلصت <b>'+arN(dc)+'</b> من ٣٠ جزء ('+arN(pct)+'٪)</span>'+
+    '<span>🔥 سلسلة: <b>'+arN(streak())+'</b> يوم</span>'+
+    (kh.completed?'<span>🏆 ختمات كاملة: <b>'+arN(kh.completed)+'</b></span>':"")+'</div>'+
     '<div class="khatma-bar"><i style="width:'+pct+'%"></i></div>'+
     '<div class="rem-row"><div><b>الورد اليومي</b><div style="color:var(--dim);font-size:.9rem">'+
-     (next.length?"ورد النهاردة: الجزء "+next.map(ar).join(" و"):"🎉 خلصت الختمة كلها!")+'</div></div>'+
+     (next.length?"ورد النهاردة: الجزء "+next.map(arN).join(" و"):"🎉 خلصت الختمة كلها!")+'</div></div>'+
      '<select id="kh-wird">'+[[1,"جزء كل يوم"],[2,"جزئين كل يوم"],[3,"٣ أجزاء كل يوم"],[5,"٥ أجزاء كل يوم"]]
        .map(function(o){return '<option value="'+o[0]+'"'+(kh.wird===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'+
-    '<div style="color:var(--dim);font-size:.9rem">دوس على الجزء لما تخلص قراءته 👇</div>'+
+    '<div style="color:var(--dim);font-size:.9rem">دوس على الجزء يفتح في المصحف وتقرأه 👇</div>'+
     '<div class="juz-grid">'+Array.from({length:30},function(_,i){var n=i+1;
-      return '<button data-juz="'+n+'" class="'+(kh.done[n]?"done":"")+'">'+(kh.done[n]?"✓ ":"")+ar(n)+'</button>'}).join("")+'</div>'+
+      return '<button data-juz="'+n+'" class="'+(kh.done[n]?"done":"")+'" aria-label="اقرأ الجزء '+arN(n)+'">'+(kh.done[n]?"✓ ":"")+arN(n)+'</button>'}).join("")+'</div>'+
     '<div class="rem-row" style="margin-top:8px"><span style="color:var(--dim);font-size:.9rem">'+
-     (doneCount<30?"باقي "+ar(30-doneCount)+" جزء — ربنا يتقبل 🤲":"")+'</span>'+
+     (dc<30?"باقي "+arN(30-dc)+" جزء — ربنا يتقبل 🤲":"")+'</span>'+
      '<button class="btn-gold" id="kh-reset">ختمة جديدة</button></div>'+
-    '<div id="kh-dua"></div>';
-   kcard.querySelectorAll("[data-juz]").forEach(function(b){b.onclick=function(){
-     var n=b.dataset.juz;kh.done[n]=!kh.done[n];if(!kh.done[n])delete kh.done[n];
-     if(kh.done[n]){var t=todayStr();if(kh.days.indexOf(t)<0)kh.days.push(t);
-       if(!kh.started)kh.started=t;}
-     saveKh();drawKhatma();
-     var dc=Object.keys(kh.done).length;
-     if(dc===30){kh.completed=(kh.completed||0)+1;saveKh();
-       var dua=document.getElementById("kh-dua");
-       if(dua)dua.innerHTML='<div class="card gold-frame" style="padding:18px;margin-top:12px;text-align:center">'+
+    (dc===30?'<div class="card gold-frame" style="padding:18px;margin-top:12px;text-align:center">'+
         '<div style="font-size:1.4rem;font-weight:800">🎉 تقبّل الله! ختمت القرآن الكريم</div>'+
         '<p style="line-height:2">اللهم ارحمني بالقرآن، واجعله لي إماماً ونوراً وهدى ورحمة. '+
         'اللهم ذكّرني منه ما نسيت، وعلّمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، '+
         'واجعله لي حجة يا رب العالمين. اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، '+
-        'وأصلح لي آخرتي التي فيها معادي، واجعل الحياة زيادة لي في كل خير، واجعل الموت راحة لي من كل شر. آمين 🤲</p></div>';
-       if(typeof toast==="function")toast("🎉 ختمت القرآن! تقبل الله");}
-   };});
+        'وأصلح لي آخرتي التي فيها معادي، واجعل الحياة زيادة لي في كل خير، واجعل الموت راحة لي من كل شر. آمين 🤲</p></div>':"");
+   kcard.querySelectorAll("[data-juz]").forEach(function(b){b.onclick=function(){openJuz(+b.dataset.juz);};});
    var w=document.getElementById("kh-wird");
    if(w)w.onchange=function(){kh.wird=+this.value;saveKh();drawKhatma();};
    var rs=document.getElementById("kh-reset");
    if(rs)rs.onclick=function(){if(confirm("تبدأ ختمة جديدة من الأول؟")){
-     kh.done={};kh.started=null;saveKh();drawKhatma();}};
+     kh.done={};kh.started=null;kh.counted=false;saveKh();drawKhatma();}};
  }
+ tile.onclick=function(){var nx=nextJuz();if(nx)openJuz(nx);else openKhatmaPage();};
+ tile.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();tile.onclick();}};
+
+ /* ---- قراءة الجزء في المصحف ---- */
+ var juzMode=null,juzCache={};
+ var readerEl=document.getElementById("mushaf-reader");
+ var backBtn=document.getElementById("reader-back");
+ var playAllBtn=document.getElementById("reader-play-all");
+ var backHTML=backBtn?backBtn.innerHTML:"",playAllHTML=playAllBtn?playAllBtn.innerHTML:"";
+ var barTop=document.createElement("div");barTop.className="kh-reader-bar";barTop.hidden=true;
+ var barBottom=document.createElement("div");barBottom.className="kh-reader-bar";barBottom.hidden=true;
+ if(readerEl){
+   var rbody=document.getElementById("reader-body");
+   if(rbody)readerEl.insertBefore(barTop,rbody);
+   var panel=document.getElementById("ayah-panel");
+   if(panel)panel.after(barBottom);else readerEl.appendChild(barBottom);
+ }
+ function updateReaderBars(){
+   [barTop,barBottom].forEach(function(bar){
+     if(!juzMode){bar.hidden=true;bar.innerHTML="";return;}
+     var n=juzMode,isDone=!!kh.done[n];
+     bar.hidden=false;
+     bar.innerHTML='<span><b>📖 الجزء '+arN(n)+'</b> من الختمة'+
+       (isDone?' — خلصان ✓':'')+'</span>'+
+       (isDone?'<button class="kh-undo-btn">إلغاء تعليم الجزء</button>'
+              :'<button class="kh-done-btn">خلصت الجزء ✓</button>');
+     var d=bar.querySelector(".kh-done-btn");if(d)d.onclick=function(){markJuzDone(n);};
+     var u=bar.querySelector(".kh-undo-btn");if(u)u.onclick=function(){undoJuz(n);};
+   });
+ }
+ function exitJuzToHome(msg){
+   juzMode=null;if(typeof reader!=="undefined")reader.juz=null;
+   updateReaderBars();
+   if(backBtn)backBtn.innerHTML=backHTML;
+   if(playAllBtn)playAllBtn.innerHTML=playAllHTML;
+   document.getElementById("mushaf-reader").hidden=true;
+   document.getElementById("mushaf-list").hidden=false;
+   drawKhatma();
+   if(typeof goTab==="function")goTab("home");
+   if(msg&&typeof toast==="function")toast(msg);
+   setTimeout(function(){tile.scrollIntoView({block:"center",behavior:"smooth"});},80);
+ }
+ function markJuzDone(n){
+   if(kh.done[n]){exitJuzToHome("الجزء "+arN(n)+" خلصان من قبل ✓");return;}
+   kh.done[n]=true;
+   var t=todayStr();if(kh.days.indexOf(t)<0)kh.days.push(t);
+   if(!kh.started)kh.started=t;
+   var dc=doneCount();
+   if(dc===30&&!kh.counted){kh.completed=(kh.completed||0)+1;kh.counted=true;}
+   saveKh();
+   exitJuzToHome(dc===30?"🎉 ختمت القرآن! تقبل الله 🤲"
+     :"تقبل الله 🤲 خلصت الجزء "+arN(n)+" — باقي "+arN(30-dc)+" جزء");
+ }
+ function undoJuz(n){
+   delete kh.done[n];saveKh();drawKhatma();updateReaderBars();
+   if(typeof toast==="function")toast("اتشال تعليم الجزء "+arN(n));
+ }
+ function renderJuz(n,data){
+   if(typeof reader!=="undefined"){reader.ayahs=data.ayahs;reader.tafsir=data.tafsir;reader.selected=null;}
+   var html="",curSurah=null;
+   data.ayahs.forEach(function(a,i){
+     var sn=a.surah.number;
+     if(sn!==curSurah){curSurah=sn;
+       html+='<div class="juz-surah-h">سورة '+esc(surahName(sn))+'</div>';
+       if(a.numberInSurah===1&&sn!==9)html+='<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+     }
+     var text=a.numberInSurah===1?stripBasmala(a.text,sn):a.text;
+     html+='<span class="ayah" data-ayah-idx="'+i+'" id="ayah-'+sn+'-'+a.numberInSurah+'">'+esc(text)+
+       '<span class="ayah-marker">'+arN(a.numberInSurah)+'</span></span> ';
+   });
+   document.getElementById("reader-body").innerHTML=
+    '<div class="card gold-frame mushaf-page"><div class="ayahs" id="ayahs-box" style="font-size:'+
+    ((typeof state!=="undefined"&&state.fontSize)||1.85)+'rem">'+html+'</div></div>'+
+    '<p class="foot-note">اضغط على أي آية عشان تسمعها وتشوف تفسيرها — ولما تخلص الجزء دوس «خلصت الجزء ✓»</p>';
+ }
+ function openJuz(n){
+   juzMode=n;
+   var start=JUZ_START[n-1];
+   if(typeof goTab==="function")goTab("mushaf");
+   document.getElementById("mushaf-list").hidden=true;
+   document.getElementById("mushaf-reader").hidden=false;
+   document.getElementById("ayah-panel").innerHTML="";
+   if(typeof reader!=="undefined"){reader.surah=start[0];reader.juz=n;reader.selected=null;reader.ayahs=[];reader.tafsir=[];}
+   document.getElementById("reader-title").textContent="الجزء "+arN(n);
+   document.getElementById("reader-sub").textContent="الختمة — يبدأ من سورة "+surahName(start[0])+"، الآية "+arN(start[1]);
+   if(backBtn)backBtn.innerHTML='<svg class="ic"><use href="#i-back"/></svg>الختمة';
+   if(playAllBtn)playAllBtn.innerHTML='<svg class="ic fill"><use href="#i-play"/></svg>اسمع الجزء';
+   updateReaderBars();
+   window.scrollTo(0,0);
+   if(juzCache[n]){renderJuz(n,juzCache[n]);return;}
+   document.getElementById("reader-body").innerHTML=loadingHTML("جاري تحميل الجزء "+arN(n)+"…");
+   Promise.all([
+     fetchJSON("https://api.alquran.cloud/v1/juz/"+n+"/quran-uthmani"),
+     fetchJSON("https://api.alquran.cloud/v1/juz/"+n+"/ar.muyassar")])
+    .then(function(res){
+      var data={ayahs:res[0].data.ayahs,tafsir:res[1].data.ayahs};
+      juzCache[n]=data;
+      if(juzMode===n)renderJuz(n,data);
+    })
+    .catch(function(){
+      if(juzMode!==n)return;
+      document.getElementById("reader-body").innerHTML=
+       '<div class="empty">مش قادر أوصل لنص الجزء دلوقتي، اتأكد من النت وحاول تاني.<br>'+
+       '<button class="btn-gold" style="margin-top:12px" id="kh-retry">حاول تاني</button></div>';
+      var r=document.getElementById("kh-retry");if(r)r.onclick=function(){openJuz(n);};
+    });
+ }
+ /* فتح سورة عادية يلغي وضع الختمة */
+ if(typeof openSurah==="function"){var origOpenSurah=openSurah;
+   openSurah=function(n,a){juzMode=null;if(typeof reader!=="undefined")reader.juz=null;
+     updateReaderBars();
+     if(backBtn)backBtn.innerHTML=backHTML;
+     if(playAllBtn)playAllBtn.innerHTML=playAllHTML;
+     origOpenSurah(n,a);};}
+ document.addEventListener("click",function(e){
+   if(!juzMode)return;
+   if(e.target.closest&&e.target.closest("#reader-back")){
+     e.preventDefault();e.stopPropagation();exitJuzToHome();return;}
+   if(e.target.closest&&e.target.closest("#reader-play-all")){
+     e.preventDefault();e.stopPropagation();
+     if(typeof playAyahAt==="function")playAyahAt(0);return;}
+   if(e.target.closest&&e.target.closest("#wq-save")){
+     e.preventDefault();e.stopPropagation();
+     var a=(typeof reader!=="undefined"&&reader.selected!=null)?reader.ayahs[reader.selected]:null;
+     var pos=a?{surah:a.surah.number,ayah:a.numberInSurah}
+              :{surah:JUZ_START[juzMode-1][0],ayah:JUZ_START[juzMode-1][1]};
+     ls("qr-last",JSON.stringify(pos));
+     if(typeof toast==="function")toast("اتحفظ موضع القراءة ✓");}
+ },true);
+
  drawKhatma();
+ /* التطبيق يفتح على الرئيسية على طول، من غير أي صفحة وسيطة */
+ document.getElementById("mushaf-reader").hidden=true;
+ document.getElementById("mushaf-list").hidden=false;
+ document.getElementById("more-detail").hidden=true;
+ document.getElementById("more-home").hidden=false;
+ var wqModal=document.getElementById("wq-modal");
+ if(wqModal)wqModal.classList.remove("open");
+ if(typeof goTab==="function")goTab("home");
 })();
 </script>
 
