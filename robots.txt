@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ibrahim-nassef.github.io/quran-app/sitemap.xml
