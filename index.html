@@ -346,6 +346,15 @@ html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877
 .reader-opts button.sel{background:var(--gold);color:#2b1d08}
 @media(max-width:560px){.quick-grid button{min-height:104px;font-size:1.1rem}.next-prayer .name{font-size:2rem}.prayer-strip{font-size:.82rem}}
 
+
+.qr-upd{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:999;display:none;align-items:center;justify-content:center;padding:20px}
+.qr-upd.open{display:flex}
+.qr-upd-box{background:var(--bg);color:var(--text);width:min(440px,100%);border-radius:28px;padding:26px 22px;text-align:center;border:2px solid var(--gold);box-shadow:var(--shadow-lift)}
+.qr-upd-box h2{margin:6px 0 8px;font-size:1.35rem}
+.qr-upd-box p{color:var(--dim);line-height:1.9;margin:6px 0}
+.qr-upd-box .btn-gold{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;font-size:1.05rem}
+.qr-upd-apk{display:block;width:100%;margin-top:10px;padding:13px;border-radius:16px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:700}
+.qr-upd-later{margin-top:12px;background:none;border:none;color:var(--dim);font-weight:700;padding:8px}
 </style>
 </head>
 <body>
@@ -421,6 +430,8 @@ html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.8</p>
+    <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
   <p class="foot-note">صدقة جارية 🤲 شاركها مع من تحب</p>
@@ -2116,5 +2127,70 @@ loadHadithOfDay();
 })();
 </script>
 
+
+<script>
+/* ===== فحص التحديثات: version.json على GitHub Pages =====
+   لتفعيل تحديث جديد: عدّل version.json في الريبو فقط
+   (latestVersionCode أكبر من الحالي). الإجباري: ارفع
+   minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
+(function(){
+ var APP_VERSION_CODE=9, APP_VERSION_NAME="1.8";
+ var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
+ var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
+ function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+ function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+ function openExternal(url){
+   if(!/^https:\/\//.test(url||""))return;
+   if(inApp){try{window.AndroidAdhan.openUrl(url);return}catch(e){}}
+   window.open(url,"_blank");
+ }
+ function showDialog(info,forced){
+   var old=document.getElementById("qr-update-modal"); if(old)old.remove();
+   var m=document.createElement("div"); m.className="qr-upd open"; m.id="qr-update-modal";
+   m.setAttribute("role","alertdialog");
+   var msg=info.message||"في إصدار جديد من التطبيق فيه تحسينات وإصلاحات.";
+   m.innerHTML='<div class="qr-upd-box"><div style="font-size:2.2rem">🌙</div>'+
+     '<h2>'+(forced?"لازم تحدّث التطبيق":"في تحديث جديد")+'</h2>'+
+     '<p>'+msg+'</p>'+
+     '<p>الإصدار الجديد '+(info.latestVersionName||"")+' — إصدارك الحالي '+APP_VERSION_NAME+'</p>'+
+     '<button class="btn-gold" id="qr-upd-play">التحديث من جوجل بلاي</button>'+
+     '<button class="qr-upd-apk" id="qr-upd-apk">أو حمّل APK مباشر</button>'+
+     (forced?'<p style="margin-top:12px">التحديث ده إجباري عشان التطبيق يكمل شغل صح.</p>'
+            :'<button class="qr-upd-later" id="qr-upd-later">لاحقاً</button>')+
+     '</div>';
+   document.body.appendChild(m);
+   document.getElementById("qr-upd-play").onclick=function(){
+     openExternal(info.playUrl||"https://play.google.com/store/apps/details?id=com.ibrahim.quran");};
+   document.getElementById("qr-upd-apk").onclick=function(){
+     openExternal(info.apkUrl||"https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk");};
+   var later=document.getElementById("qr-upd-later");
+   if(later)later.onclick=function(){
+     lsSet("qr-upd-dismissed",String(info.latestVersionCode));
+     m.classList.remove("open");};
+   if(!forced)m.addEventListener("click",function(e){if(e.target===m)m.classList.remove("open")});
+ }
+ function check(manual){
+   fetch(VERSION_URL+"?t="+Date.now(),{cache:"no-store"})
+    .then(function(r){if(!r.ok)throw 0;return r.json()})
+    .then(function(info){
+      var latest=+info.latestVersionCode||0;
+      if(latest<=APP_VERSION_CODE){
+        if(manual&&typeof toast==="function")toast("إصدارك محدّث ✓ ("+APP_VERSION_NAME+")");
+        return;
+      }
+      var forced=!!info.forceUpdate||APP_VERSION_CODE<(+info.minSupportedVersionCode||0);
+      if(!forced&&!manual&&lsGet("qr-upd-dismissed")===String(latest))return;
+      showDialog(info,forced);
+    })
+    .catch(function(){
+      if(manual&&typeof toast==="function")toast("مش قادر أوصل لمعلومات التحديث، اتأكد من النت");
+    });
+ }
+ var btn=document.getElementById("qr-check-update");
+ if(btn)btn.onclick=function(){check(true)};
+ /* فحص تلقائي عند الفتح داخل التطبيق بس (نسخة المتصفح بتتحدث لوحدها) */
+ if(inApp)setTimeout(function(){check(false)},1800);
+})();
+</script>
 </body>
 </html>
