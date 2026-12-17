@@ -1732,7 +1732,7 @@ loadHadithOfDay();
 </style>
 
 <script>
-/* ADHAN-SALAWAT-KHATMA v1.6 */
+/* ADHAN-SALAWAT-KHATMA v1.7 — crash fix: guarded native bridge + validated cfg */
 (function(){
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
  function jget(k,d){try{var v=JSON.parse(ls(k)||"null");return v==null?d:v}catch(e){return d}}
@@ -1741,6 +1741,13 @@ loadHadithOfDay();
   ozcan:{name:"حافظ مصطفى أوزجان (تركيا)",url:"https://cdn.aladhan.com/audio/adhans/a2.mp3"},
   zahrani:{name:"منصور الزهراني",url:"https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3"}};
  var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:60,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00"});
+ /* Validate saved settings so a stale/corrupt value can never break playback */
+ if(!cfg||typeof cfg!=="object")cfg={};
+ cfg.adhan=cfg.adhan!==false; cfg.salawat=cfg.salawat!==false; cfg.adhkar=cfg.adhkar!==false;
+ if(!MUEZZINS[cfg.muezzin])cfg.muezzin="alafasy";
+ cfg.salawatMin=+cfg.salawatMin; if(!(cfg.salawatMin>=5))cfg.salawatMin=60;
+ if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarMorning||""))cfg.adhkarMorning="07:00";
+ if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarEvening||""))cfg.adhkarEvening="17:00";
  function saveCfg(){ls("qr-reminders",JSON.stringify(cfg))}
  var native=!!window.AndroidAdhan;
  var webAudio=null,webTimers=[];
@@ -1751,7 +1758,10 @@ loadHadithOfDay();
  }
  function playWebAdhan(prayer){
    notify("حان الآن وقت صلاة "+prayer,"الأذان — قرآني رفيقي");
-   try{if(webAudio)webAudio.pause();webAudio=new Audio(MUEZZINS[cfg.muezzin].url);webAudio.play()}catch(e){}
+   try{if(webAudio)webAudio.pause();
+     webAudio=new Audio((MUEZZINS[cfg.muezzin]||MUEZZINS.alafasy).url);
+     var pr=webAudio.play(); if(pr&&pr.catch)pr.catch(function(){});
+   }catch(e){}
  }
  function scheduleWeb(times){
    clearWeb();var now=Date.now();
@@ -1837,10 +1847,13 @@ loadHadithOfDay();
  document.getElementById("rem-freq").onchange=function(){cfg.salawatMin=+this.value;applyReminders();
    toast("هيجيلك التذكير "+this.options[this.selectedIndex].text+" ﷺ");};
  document.getElementById("rem-test").onclick=function(){
-   if(native){try{AndroidAdhan.testAdhan(cfg.muezzin)}catch(e){}}else playWebAdhan("تجربة");};
+   if(typeof toast==="function")toast("بيشغّل الأذان… 🔔");
+   if(native){try{AndroidAdhan.testAdhan(cfg.muezzin)}catch(e){playWebAdhan("تجربة")}}
+   else playWebAdhan("تجربة");};
  document.getElementById("rem-stop").onclick=function(){
    if(native){try{AndroidAdhan.stopAdhan()}catch(e){}}
-   if(webAudio)webAudio.pause();};
+   if(webAudio)try{webAudio.pause()}catch(e){}
+   if(typeof toast==="function")toast("الأذان وقف ⏹");};
  document.getElementById("rem-adhkar").onchange=function(){cfg.adhkar=this.checked;applyReminders();
    toast(cfg.adhkar?"تذكير الأذكار اتفعّل 🌅":"تذكير الأذكار اتقفل");};
  document.getElementById("rem-adhkar-am").onchange=function(){cfg.adhkarMorning=this.value||"07:00";applyReminders();};
