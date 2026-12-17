@@ -1700,5 +1700,207 @@ loadHadithOfDay();
 })();
 </script>
 
+
+<style>
+.rem-card{background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:18px;margin:14px 0}
+.rem-row{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.rem-row:last-child{border-bottom:none}
+.switch{position:relative;width:54px;height:30px;flex:none}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer;z-index:2}
+.switch span{position:absolute;inset:0;background:#8886;border-radius:999px;transition:.2s}
+.switch span:before{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;top:3px;right:3px;transition:.2s}
+.switch input:checked+span{background:var(--gold,#c9a227)}
+.switch input:checked+span:before{transform:translateX(-24px)}
+.juz-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:12px}
+.juz-grid button{padding:12px 2px;border-radius:14px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700;cursor:pointer}
+.juz-grid button.done{background:var(--gold,#c9a227);color:#231a05;border-color:transparent}
+.khatma-bar{height:12px;background:#8883;border-radius:999px;overflow:hidden;margin:10px 0}
+.khatma-bar i{display:block;height:100%;background:linear-gradient(90deg,#0a7a5c,var(--gold,#c9a227));transition:.3s}
+.rem-card select{padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700}
+</style>
+
+<script>
+/* ADHAN-SALAWAT-KHATMA v1.5 */
+(function(){
+ function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+ function jget(k,d){try{var v=JSON.parse(ls(k)||"null");return v==null?d:v}catch(e){return d}}
+ var MUEZZINS={alafasy:{name:"مشاري راشد العفاسي",url:"https://cdn.aladhan.com/audio/adhans/a9.mp3"},
+  nafees:{name:"أحمد النفيس",url:"https://cdn.aladhan.com/audio/adhans/a1.mp3"},
+  ozcan:{name:"حافظ مصطفى أوزجان (تركيا)",url:"https://cdn.aladhan.com/audio/adhans/a2.mp3"},
+  zahrani:{name:"منصور الزهراني",url:"https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3"}};
+ var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:60,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00"});
+ function saveCfg(){ls("qr-reminders",JSON.stringify(cfg))}
+ var native=!!window.AndroidAdhan;
+ var webAudio=null,webTimers=[];
+ function clearWeb(){webTimers.forEach(clearTimeout);webTimers=[]}
+ function notify(title,body){
+   if(window.Notification&&Notification.permission==="granted"){try{new Notification(title,{body:body})}catch(e){}}
+   if(typeof toast==="function")toast(title);
+ }
+ function playWebAdhan(prayer){
+   notify("حان الآن وقت صلاة "+prayer,"الأذان — قرآني رفيقي");
+   try{if(webAudio)webAudio.pause();webAudio=new Audio(MUEZZINS[cfg.muezzin].url);webAudio.play()}catch(e){}
+ }
+ function scheduleWeb(times){
+   clearWeb();var now=Date.now();
+   if(cfg.adhan)times.forEach(function(t){var d=t.at-now;
+     if(d>0&&d<2147483647)webTimers.push(setTimeout(function(){playWebAdhan(t.name)},d));});
+   if(cfg.adhkar){[["أذكار الصباح",cfg.adhkarMorning],["أذكار المساء",cfg.adhkarEvening]].forEach(function(x){
+     var hm=x[1].split(":"),d=new Date();d.setHours(+hm[0],+hm[1],0,0);
+     if(d<Date.now())d.setDate(d.getDate()+1);
+     var delay=d-Date.now();if(delay<2147483647)webTimers.push(setTimeout(function(){
+       notify("وقت "+x[0]+" 🌅","اقرأ "+x[0]+" — حصّن نفسك");scheduleWeb(jget("qr-prayer-times",[]));},delay));});}
+   if(cfg.salawat){var iv=cfg.salawatMin*60000;
+     var tick=function(){notify("صلِّ على النبي ﷺ","اللهم صلِّ وسلِّم وبارك على سيدنا محمد ﷺ");
+       webTimers.push(setTimeout(tick,iv));};
+     webTimers.push(setTimeout(tick,iv));}
+ }
+ function applyReminders(times){
+   saveCfg();
+   if(native){
+     try{AndroidAdhan.setAdhan(cfg.adhan,cfg.muezzin,JSON.stringify(times||jget("qr-prayer-times",[])))}catch(e){}
+     try{AndroidAdhan.setSalawat(cfg.salawat,cfg.salawatMin)}catch(e){}
+     try{AndroidAdhan.setAdhkar(cfg.adhkar,cfg.adhkarMorning,cfg.adhkarEvening)}catch(e){}
+   } else scheduleWeb(times||jget("qr-prayer-times",[]));
+ }
+ function fetchWeekTimes(){
+   if(typeof city!=="function")return;
+   var c=city(),now=new Date(),reqs=[];
+   for(var k=0;k<2;k++){var d=new Date(now.getFullYear(),now.getMonth()+k,1);
+     reqs.push(fetch("https://api.aladhan.com/v1/calendarByCity/"+d.getFullYear()+"/"+(d.getMonth()+1)+
+       "?city="+encodeURIComponent(c.city)+"&country="+encodeURIComponent(c.country)+"&method="+c.method)
+       .then(function(r){return r.json()}).catch(function(){return null}));}
+   Promise.all(reqs).then(function(res){
+     var times=[],keys=[["Fajr","الفجر"],["Dhuhr","الظهر"],["Asr","العصر"],["Maghrib","المغرب"],["Isha","العشاء"]];
+     res.forEach(function(j){if(!j||!j.data)return;j.data.forEach(function(day){
+       var gd=day.date.gregorian.date.split("-"); // DD-MM-YYYY
+       keys.forEach(function(kk){var hm=(day.timings[kk[0]]||"").slice(0,5).split(":");
+         if(hm.length<2)return;
+         var at=new Date(+gd[2],+gd[1]-1,+gd[0],+hm[0],+hm[1],0,0).getTime();
+         if(at>Date.now()&&at<Date.now()+8*864e5)times.push({at:at,name:kk[1]});});
+     });});
+     times.sort(function(a,b){return a.at-b.at});
+     if(times.length){ls("qr-prayer-times",JSON.stringify(times));applyReminders(times);}
+   });
+ }
+ // ---- UI ----
+ var home=document.getElementById("view-home"); if(!home)return;
+ var card=document.createElement("div");card.className="rem-card";card.id="rem-card";
+ card.innerHTML='<h2 class="section-h" style="margin-top:0">🔔 الأذان والتذكيرات</h2>'+
+  '<div class="rem-row"><div><b>الأذان عند مواقيت الصلاة</b><div style="color:var(--dim);font-size:.9rem">'+
+   (native?"هيأذّن حتى لو التطبيق مقفول (وافق على إذن الإشعارات)":"في المتصفح بيشتغل طول ما الصفحة مفتوحة بس")+'</div></div>'+
+   '<label class="switch"><input type="checkbox" id="rem-adhan"><span></span></label></div>'+
+  '<div class="rem-row"><b>صوت المؤذن</b><select id="rem-muezzin">'+
+   Object.keys(MUEZZINS).map(function(k){return '<option value="'+k+'">'+MUEZZINS[k].name+'</option>'}).join("")+'</select></div>'+
+  '<div class="rem-row"><span>تجربة الصوت</span><span><button class="btn-gold" id="rem-test">▶ شغّل الأذان</button> '+
+   '<button class="btn-gold" id="rem-stop">⏹ إيقاف</button></span></div>'+
+  '<div class="rem-row"><div><b>تذكير: صلِّ على النبي ﷺ</b><div style="color:var(--dim);font-size:.9rem">إشعار يفكّرك بالصلاة على النبي ﷺ</div></div>'+
+   '<label class="switch"><input type="checkbox" id="rem-salawat"><span></span></label></div>'+
+  '<div class="rem-row"><b>كل قد إيه؟</b><select id="rem-freq">'+
+   [[30,"كل نص ساعة"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"],[360,"كل ٦ ساعات"]]
+   .map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></div>'+
+  '<div class="rem-row"><div><b>تذكير أذكار الصباح والمساء 🌅</b><div style="color:var(--dim);font-size:.9rem">إشعار في المعاد اللي تختاره</div></div>'+
+   '<label class="switch"><input type="checkbox" id="rem-adhkar"><span></span></label></div>'+
+  '<div class="rem-row"><span>الصباح</span><input type="time" id="rem-adhkar-am" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700">'+
+   '<span>المساء</span><input type="time" id="rem-adhkar-pm" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700"></div>'+
+  (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لازم توافق على إذن الإشعارات عشان التذكيرات توصلك</span><button class="btn-gold" id="rem-perm">تفعيل الإشعارات</button></div>':"")+
+  (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لو الأذان اتأخر، فعّل «المنبهات الدقيقة» من إعدادات أندرويد</span><button class="btn-gold" id="rem-exact">فتح الإعداد</button></div>':"");
+ var hero=home.querySelector(".hero-emerald");
+ if(hero&&hero.nextSibling)home.insertBefore(card,hero.nextSibling);else home.appendChild(card);
+ function syncUI(){document.getElementById("rem-adhan").checked=cfg.adhan;
+   document.getElementById("rem-salawat").checked=cfg.salawat;
+   document.getElementById("rem-muezzin").value=cfg.muezzin;
+   document.getElementById("rem-freq").value=String(cfg.salawatMin);
+   document.getElementById("rem-adhkar").checked=cfg.adhkar;
+   document.getElementById("rem-adhkar-am").value=cfg.adhkarMorning;
+   document.getElementById("rem-adhkar-pm").value=cfg.adhkarEvening;}
+ syncUI();
+ document.getElementById("rem-adhan").onchange=function(){cfg.adhan=this.checked;
+   if(this.checked&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+   applyReminders();toast(cfg.adhan?"الأذان اتفعّل 🔔":"الأذان اتقفل");};
+ document.getElementById("rem-salawat").onchange=function(){cfg.salawat=this.checked;
+   if(this.checked&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+   applyReminders();toast(cfg.salawat?"تذكير الصلاة على النبي ﷺ اتفعّل":"التذكير اتقفل");};
+ document.getElementById("rem-muezzin").onchange=function(){cfg.muezzin=this.value;applyReminders();};
+ document.getElementById("rem-freq").onchange=function(){cfg.salawatMin=+this.value;applyReminders();
+   toast("هيجيلك التذكير "+this.options[this.selectedIndex].text+" ﷺ");};
+ document.getElementById("rem-test").onclick=function(){
+   if(native){try{AndroidAdhan.testAdhan(cfg.muezzin)}catch(e){}}else playWebAdhan("تجربة");};
+ document.getElementById("rem-stop").onclick=function(){
+   if(native){try{AndroidAdhan.stopAdhan()}catch(e){}}
+   if(webAudio)webAudio.pause();};
+ document.getElementById("rem-adhkar").onchange=function(){cfg.adhkar=this.checked;applyReminders();
+   toast(cfg.adhkar?"تذكير الأذكار اتفعّل 🌅":"تذكير الأذكار اتقفل");};
+ document.getElementById("rem-adhkar-am").onchange=function(){cfg.adhkarMorning=this.value||"07:00";applyReminders();};
+ document.getElementById("rem-adhkar-pm").onchange=function(){cfg.adhkarEvening=this.value||"17:00";applyReminders();};
+ var perm=document.getElementById("rem-perm");
+ if(perm)perm.onclick=function(){try{AndroidAdhan.requestNotifications()}catch(e){}};
+ var ex=document.getElementById("rem-exact");
+ if(ex)ex.onclick=function(){try{AndroidAdhan.openExactAlarmSettings()}catch(e){}};
+ // refresh times when city changes
+ var cs=document.getElementById("city-select");
+ if(cs)cs.addEventListener("change",function(){setTimeout(fetchWeekTimes,300)});
+ fetchWeekTimes(); applyReminders();
+
+ // ---- Khatma tracker ----
+ var kh=jget("qr-khatma",{done:{},days:[],wird:1,started:null,completed:0});
+ function saveKh(){ls("qr-khatma",JSON.stringify(kh))}
+ function todayStr(){var d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+ function streak(){var set={};kh.days.forEach(function(d){set[d]=1});
+   var n=0,d=new Date();
+   if(!set[todayStr()])d.setDate(d.getDate()-1);
+   while(true){var k=d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate();
+     if(set[k]){n++;d.setDate(d.getDate()-1)}else break;}
+   return n;}
+ var kcard=document.createElement("div");kcard.className="rem-card";kcard.id="khatma-card";
+ card.after(kcard);
+ function drawKhatma(){
+   var doneCount=Object.keys(kh.done).filter(function(k){return kh.done[k]}).length;
+   var pct=Math.round(doneCount/30*100);
+   var next=[];for(var i=1;i<=30&&next.length<kh.wird;i++)if(!kh.done[i])next.push(i);
+   var ar=function(n){return String(n).replace(/\d/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[d]})};
+   kcard.innerHTML='<h2 class="section-h" style="margin-top:0">📖 متتبع الختمة</h2>'+
+    '<div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">'+
+    '<span>خلصت <b>'+ar(doneCount)+'</b> من ٣٠ جزء ('+ar(pct)+'٪)</span>'+
+    '<span>🔥 سلسلة: <b>'+ar(streak())+'</b> يوم</span>'+
+    (kh.completed?'<span>🏆 ختمات كاملة: <b>'+ar(kh.completed)+'</b></span>':"")+'</div>'+
+    '<div class="khatma-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div class="rem-row"><div><b>الورد اليومي</b><div style="color:var(--dim);font-size:.9rem">'+
+     (next.length?"ورد النهاردة: الجزء "+next.map(ar).join(" و"):"🎉 خلصت الختمة كلها!")+'</div></div>'+
+     '<select id="kh-wird">'+[[1,"جزء كل يوم"],[2,"جزئين كل يوم"],[3,"٣ أجزاء كل يوم"],[5,"٥ أجزاء كل يوم"]]
+       .map(function(o){return '<option value="'+o[0]+'"'+(kh.wird===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")+'</select></div>'+
+    '<div style="color:var(--dim);font-size:.9rem">دوس على الجزء لما تخلص قراءته 👇</div>'+
+    '<div class="juz-grid">'+Array.from({length:30},function(_,i){var n=i+1;
+      return '<button data-juz="'+n+'" class="'+(kh.done[n]?"done":"")+'">'+(kh.done[n]?"✓ ":"")+ar(n)+'</button>'}).join("")+'</div>'+
+    '<div class="rem-row" style="margin-top:8px"><span style="color:var(--dim);font-size:.9rem">'+
+     (doneCount<30?"باقي "+ar(30-doneCount)+" جزء — ربنا يتقبل 🤲":"")+'</span>'+
+     '<button class="btn-gold" id="kh-reset">ختمة جديدة</button></div>'+
+    '<div id="kh-dua"></div>';
+   kcard.querySelectorAll("[data-juz]").forEach(function(b){b.onclick=function(){
+     var n=b.dataset.juz;kh.done[n]=!kh.done[n];if(!kh.done[n])delete kh.done[n];
+     if(kh.done[n]){var t=todayStr();if(kh.days.indexOf(t)<0)kh.days.push(t);
+       if(!kh.started)kh.started=t;}
+     saveKh();drawKhatma();
+     var dc=Object.keys(kh.done).length;
+     if(dc===30){kh.completed=(kh.completed||0)+1;saveKh();
+       var dua=document.getElementById("kh-dua");
+       if(dua)dua.innerHTML='<div class="card gold-frame" style="padding:18px;margin-top:12px;text-align:center">'+
+        '<div style="font-size:1.4rem;font-weight:800">🎉 تقبّل الله! ختمت القرآن الكريم</div>'+
+        '<p style="line-height:2">اللهم ارحمني بالقرآن، واجعله لي إماماً ونوراً وهدى ورحمة. '+
+        'اللهم ذكّرني منه ما نسيت، وعلّمني منه ما جهلت، وارزقني تلاوته آناء الليل وأطراف النهار، '+
+        'واجعله لي حجة يا رب العالمين. اللهم أصلح لي ديني الذي هو عصمة أمري، وأصلح لي دنياي التي فيها معاشي، '+
+        'وأصلح لي آخرتي التي فيها معادي، واجعل الحياة زيادة لي في كل خير، واجعل الموت راحة لي من كل شر. آمين 🤲</p></div>';
+       if(typeof toast==="function")toast("🎉 ختمت القرآن! تقبل الله");}
+   };});
+   var w=document.getElementById("kh-wird");
+   if(w)w.onchange=function(){kh.wird=+this.value;saveKh();drawKhatma();};
+   var rs=document.getElementById("kh-reset");
+   if(rs)rs.onclick=function(){if(confirm("تبدأ ختمة جديدة من الأول؟")){
+     kh.done={};kh.started=null;saveKh();drawKhatma();}};
+ }
+ drawKhatma();
+})();
+</script>
+
 </body>
 </html>
