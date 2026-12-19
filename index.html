@@ -441,7 +441,7 @@ main.wrap{position:relative;z-index:1}
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.8</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.10</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -2145,7 +2145,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=9, APP_VERSION_NAME="1.8";
+ var APP_VERSION_CODE=11, APP_VERSION_NAME="1.10";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -2203,5 +2203,142 @@ loadHadithOfDay();
  if(inApp)setTimeout(function(){check(false)},1800);
 })();
 </script>
+
+<style>
+/* زر الرجوع الجانبي */
+#qr-side-back{position:fixed;inset-inline-start:10px;z-index:60;
+  bottom:calc(var(--nav-h,72px) + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)) + 86px);
+  display:none;align-items:center;gap:2px;padding:10px 14px 10px 10px;border:none;cursor:pointer;
+  border-radius:999px;background:var(--accent,#0b5d3b);color:var(--on-accent,#fff);
+  font:inherit;font-weight:800;font-size:.92rem;box-shadow:var(--shadow-lift,0 8px 24px rgba(0,0,0,.28));
+  border:1.5px solid var(--gold,#c9a13f)}
+#qr-side-back.show{display:flex}
+#qr-side-back:active{transform:scale(.96)}
+#qr-side-back .ic{width:20px;height:20px}
+</style>
+<button id="qr-side-back" type="button" aria-label="رجوع للصفحة اللي قبلها">
+  <svg class="ic"><use href="#i-back"/></svg><span>رجوع</span>
+</button>
+<script>
+/* ---------- زر الرجوع: يرجع للصفحة اللي قبلها بدل الخروج من البرنامج ---------- */
+(function(){
+  "use strict";
+  var btn = document.getElementById("qr-side-back");
+  if (!btn) return;
+  var stack = [];        /* شاشات سابقة */
+  var histDepth = 0;     /* عدد مدخلات history اللي ضفناها */
+  var restoring = false; /* أثناء تنفيذ الرجوع بنفسنا */
+  var timer = null;
+
+  function el(id){ return document.getElementById(id); }
+  function vis(id){ var e = el(id); return !!(e && !e.hidden); }
+  function txt(id){ var e = el(id); return e ? e.textContent.trim() : ""; }
+
+  function signature(){
+    var active = document.querySelector(".view.active");
+    return {
+      tab: active ? active.id.replace("view-","") : "home",
+      reader: vis("mushaf-reader"), readerTitle: txt("reader-title"),
+      book: vis("hadith-book"), bookTitle: txt("book-title"),
+      chapter: !!el("chapter-back"),
+      adhkar: vis("adhkar-detail"), adhkarTitle: txt("adhkar-title"),
+      more: vis("more-detail"), moreTitle: txt("more-title"),
+      modal: !!document.querySelector(".wq-modal.open, .qr-upd.open"),
+      scroll: window.scrollY || 0
+    };
+  }
+  function key(s){
+    return [s.tab, s.reader?s.readerTitle:"", s.book?s.bookTitle+(s.chapter?"/ch":""):"",
+            s.adhkar?s.adhkarTitle:"", s.more?s.moreTitle:"", s.modal?"m":""].join("|");
+  }
+  var current = signature();
+
+  function isHomeRoot(s){
+    return s.tab==="home" && !s.reader && !s.book && !s.adhkar && !s.more && !s.modal;
+  }
+  function refreshBtn(){
+    btn.classList.toggle("show", stack.length > 0 || !isHomeRoot(current));
+  }
+
+  function restore(s){
+    restoring = true;
+    /* اقفل أي نافذة منبثقة لو الشاشة اللي راجعين لها مفيهاش واحدة */
+    if (!s.modal){
+      document.querySelectorAll(".wq-modal.open, .qr-upd.open").forEach(function(m){
+        m.classList.remove("open");
+      });
+    }
+    if (typeof goTab === "function") goTab(s.tab);
+    if (el("mushaf-reader")) el("mushaf-reader").hidden = !s.reader;
+    if (el("mushaf-list"))   el("mushaf-list").hidden   =  s.reader;
+    if (el("hadith-book"))   el("hadith-book").hidden   = !s.book;
+    if (el("hadith-home"))   el("hadith-home").hidden   =  s.book;
+    if (s.book && !s.chapter && el("chapter-back") &&
+        typeof renderChapters === "function" && typeof currentBook !== "undefined" && currentBook){
+      renderChapters(currentBook);
+    }
+    if (el("adhkar-detail")) el("adhkar-detail").hidden = !s.adhkar;
+    if (el("adhkar-home"))   el("adhkar-home").hidden   =  s.adhkar;
+    if (el("more-detail"))   el("more-detail").hidden   = !s.more;
+    if (el("more-home"))     el("more-home").hidden     =  s.more;
+    if (!s.more){
+      if (typeof state !== "undefined") state.moreView = null;
+      if (typeof stopCompass === "function"){ try{ stopCompass(); }catch(e){} }
+    }
+    current = signature();
+    /* حافظ على عنوان الشاشة المستهدفة لو المحتوى لسه زي ما هو */
+    refreshBtn();
+    window.scrollTo(0, s.scroll || 0);
+    setTimeout(function(){ restoring = false; current = signature(); refreshBtn(); }, 160);
+  }
+
+  function goBackStep(){
+    if (stack.length){
+      restore(stack.pop());
+    } else if (!isHomeRoot(current)){
+      restore({tab:"home",reader:false,book:false,chapter:false,adhkar:false,more:false,modal:false,scroll:0});
+    }
+    refreshBtn();
+  }
+
+  /* زر الرجوع الجانبي */
+  btn.addEventListener("click", function(){
+    if (histDepth > 0 && stack.length){ history.back(); }  /* popstate هينفذ الخطوة */
+    else goBackStep();
+  });
+
+  /* زر رجوع الموبايل / المتصفح */
+  window.addEventListener("popstate", function(){
+    if (histDepth > 0) histDepth--;
+    goBackStep();
+  });
+
+  /* راقب تغيّر الشاشات وسجّلها */
+  function onChange(){
+    if (restoring) return;
+    var now = signature();
+    if (key(now) === key(current)){ current.scroll = now.scroll; return; }
+    if (stack.length && key(now) === key(stack[stack.length-1])){
+      /* المستخدم رجع بزر داخلي موجود أصلاً (السور/الكتب/...) */
+      stack.pop();
+    } else {
+      current.scroll = window.scrollY || current.scroll || 0;
+      stack.push(current);
+      if (stack.length > 50) stack.shift();
+      try{ history.pushState({qrBack:true}, ""); histDepth++; }catch(e){}
+    }
+    current = now;
+    refreshBtn();
+  }
+  var obs = new MutationObserver(function(){
+    clearTimeout(timer);
+    timer = setTimeout(onChange, 120);
+  });
+  obs.observe(document.body, {subtree:true, childList:true, attributes:true,
+                              attributeFilter:["class","hidden"]});
+  refreshBtn();
+})();
+</script>
+
 </body>
 </html>
