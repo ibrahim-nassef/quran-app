@@ -7,6 +7,10 @@
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
 <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="قرآني رفيقي" />
 <title>قرآني رفيقي | قرآن وأذكار وأحاديث</title>
 <meta name="description" content="قرآني رفيقي — تطبيق قرآن مجاني: المصحف كاملاً بالرسم العثماني مع التفسير الميسر والبحث، الاستماع لتلاوات ١٠ قرّاء، ١٤ كتاباً من كتب الحديث، أذكار الصباح والمساء، السبحة الإلكترونية، مواقيت الصلاة واتجاه القبلة وأسماء الله الحسنى." />
 <meta name="keywords" content="قرآني رفيقي, قرآن, مصحف, أذكار, أحاديث, تفسير, تلاوة, مواقيت الصلاة, قبلة, سبحة, تطبيق قرآن, صدقة جارية" />
@@ -2354,5 +2358,13 @@ loadHadithOfDay();
 })();
 </script>
 
+<script>
+/* تسجيل الـservice worker عشان كروم يقدر يثبّت الموقع كتطبيق (PWA) بدل رسالة «لا يمكن تثبيت هذا التطبيق» */
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("sw.js").catch(function () {});
+  });
+}
+</script>
 </body>
 </html>
