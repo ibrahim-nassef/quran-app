@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 13,
-  "latestVersionName": "1.12",
+  "latestVersionCode": 14,
+  "latestVersionName": "1.13",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "في إصدار جديد من «قرآني رفيقي» بأيقونة جديدة «رفيق قلبك». حدّث عشان تشوفها.",
+  "message": "في إصدار جديد من «قرآني رفيقي»: صوت «صلّي على محمد، عليه أفضل الصلاة والسلام» كل نص ساعة. حدّث عشان يشتغل.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }

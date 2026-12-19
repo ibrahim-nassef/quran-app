@@ -451,7 +451,7 @@ main.wrap{position:relative;z-index:1}
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.12</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.13</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1780,15 +1780,19 @@ loadHadithOfDay();
   nafees:{name:"أحمد النفيس",url:"https://cdn.aladhan.com/audio/adhans/a1.mp3"},
   ozcan:{name:"حافظ مصطفى أوزجان (تركيا)",url:"https://cdn.aladhan.com/audio/adhans/a2.mp3"},
   zahrani:{name:"منصور الزهراني",url:"https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3"}};
- var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:60,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00"});
+ var saveCfgLater=false;
+ var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:30,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00"});
  /* Validate saved settings so a stale/corrupt value can never break playback */
  if(!cfg||typeof cfg!=="object")cfg={};
  cfg.adhan=cfg.adhan!==false; cfg.salawat=cfg.salawat!==false; cfg.adhkar=cfg.adhkar!==false;
  if(!MUEZZINS[cfg.muezzin])cfg.muezzin="alafasy";
- cfg.salawatMin=+cfg.salawatMin; if(!(cfg.salawatMin>=5))cfg.salawatMin=60;
+ cfg.salawatMin=+cfg.salawatMin; if(!(cfg.salawatMin>=5))cfg.salawatMin=30;
+ /* v1.13 one-time: voice "صلّي على محمد" every 30 minutes by default */
+ if(!ls("qr-salawat30-v13")){cfg.salawatMin=30;ls("qr-salawat30-v13","1");saveCfgLater=true;}
  if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarMorning||""))cfg.adhkarMorning="07:00";
  if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarEvening||""))cfg.adhkarEvening="17:00";
  function saveCfg(){ls("qr-reminders",JSON.stringify(cfg))}
+ if(typeof saveCfgLater!=="undefined"&&saveCfgLater)saveCfg();
  var native=!!window.AndroidAdhan;
  var webAudio=null,webTimers=[];
  function clearWeb(){webTimers.forEach(clearTimeout);webTimers=[]}
@@ -1813,7 +1817,8 @@ loadHadithOfDay();
      var delay=d-Date.now();if(delay<2147483647)webTimers.push(setTimeout(function(){
        notify("وقت "+x[0]+" 🌅","اقرأ "+x[0]+" — حصّن نفسك");scheduleWeb(jget("qr-prayer-times",[]));},delay));});}
    if(cfg.salawat){var iv=cfg.salawatMin*60000;
-     var tick=function(){notify("صلِّ على النبي ﷺ","اللهم صلِّ وسلِّم وبارك على سيدنا محمد ﷺ");
+     var tick=function(){notify("صلِّ على محمد ﷺ","عليه أفضل الصلاة والسلام");
+       try{var a=new Audio("salawat-mohamed.mp3");var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
        webTimers.push(setTimeout(tick,iv));};
      webTimers.push(setTimeout(tick,iv));}
  }
@@ -1856,8 +1861,9 @@ loadHadithOfDay();
    Object.keys(MUEZZINS).map(function(k){return '<option value="'+k+'">'+MUEZZINS[k].name+'</option>'}).join("")+'</select></div>'+
   '<div class="rem-row"><span>تجربة الصوت</span><span><button class="btn-gold" id="rem-test">▶ شغّل الأذان</button> '+
    '<button class="btn-gold" id="rem-stop">⏹ إيقاف</button></span></div>'+
-  '<div class="rem-row"><div><b>تذكير: صلِّ على النبي ﷺ</b><div style="color:var(--dim);font-size:.9rem">إشعار يفكّرك بالصلاة على النبي ﷺ</div></div>'+
+  '<div class="rem-row"><div><b>صوت: صلِّ على محمد ﷺ</b><div style="color:var(--dim);font-size:.9rem">التطبيق هيقول بصوت «صلّي على محمد، عليه أفضل الصلاة والسلام»</div></div>'+
    '<label class="switch"><input type="checkbox" id="rem-salawat"><span></span></label></div>'+
+  '<div class="rem-row"><span>تجربة الصوت</span><button class="btn-gold" id="rem-salawat-test">▶ صلِّ على محمد ﷺ</button></div>'+
   '<div class="rem-row"><b>كل قد إيه؟</b><select id="rem-freq">'+
    [[30,"كل نص ساعة"],[60,"كل ساعة"],[120,"كل ساعتين"],[180,"كل ٣ ساعات"],[360,"كل ٦ ساعات"]]
    .map(function(o){return '<option value="'+o[0]+'">'+o[1]+'</option>'}).join("")+'</select></div>'+
@@ -1888,6 +1894,10 @@ loadHadithOfDay();
  document.getElementById("rem-muezzin").onchange=function(){cfg.muezzin=this.value;applyReminders();};
  document.getElementById("rem-freq").onchange=function(){cfg.salawatMin=+this.value;applyReminders();
    toast("هيجيلك التذكير "+this.options[this.selectedIndex].text+" ﷺ");};
+ document.getElementById("rem-salawat-test").onclick=function(){
+   if(native){try{AndroidAdhan.testSalawat();return}catch(e){}}
+   try{var a=new Audio("salawat-mohamed.mp3");var pr=a.play();if(pr&&pr.catch)pr.catch(function(){});}catch(e){}
+   if(typeof toast==="function")toast("صلِّ على محمد ﷺ");};
  document.getElementById("rem-test").onclick=function(){
    if(typeof toast==="function")toast("بيشغّل الأذان… 🔔");
    if(native){try{AndroidAdhan.testAdhan(cfg.muezzin)}catch(e){playWebAdhan("تجربة")}}
@@ -2169,7 +2179,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=13, APP_VERSION_NAME="1.12";
+ var APP_VERSION_CODE=14, APP_VERSION_NAME="1.13";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
