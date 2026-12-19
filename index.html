@@ -284,9 +284,6 @@ nav.tabbar button.active .ic{stroke:var(--gold)}
 
 /* WAQAR-REDESIGN */
 :root{--radius:24px;--nav-h:72px}
-html[data-theme="men"]{--bg:#0b1420;--surface:#162233;--surface-2:#1e2e42;--text:#f5ead6;--dim:#a9b4c2;--border:#2a3c52;--accent:#101d2d;--accent-2:#c98a4b;--accent-3:#e0a35c;--gold:#e0a35c;--gold-bright:#f0b978;--gold-soft:#3a2c1c}
-html[data-theme="ivory"]{--bg:#f7f1e3;--surface:#fffaf0;--surface-2:#eef0e2;--text:#21352b;--dim:#6d7a6a;--border:#e3d8bd;--accent:#174636;--accent-2:#1d6a4f;--accent-3:#b07a45;--gold:#a87f24;--gold-bright:#c9a13f;--gold-soft:#ecd9a8}
-html[data-theme="women"]{--bg:#2e2a4a;--surface:#403a63;--surface-2:#4c4472;--text:#fff4ec;--dim:#cfc3dd;--border:#5d5484;--accent:#37315c;--accent-2:#e8a598;--accent-3:#f2b8a7;--gold:#f2b8a7;--gold-bright:#ffc9b8;--gold-soft:#5a4a68}
 body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb,var(--gold) 22%,transparent),transparent),radial-gradient(500px 260px at 10% 20%,color-mix(in srgb,var(--accent-3) 14%,transparent),transparent)}
 .wrap{max-width:760px;padding:14px 16px 8px}
 .wq-head{display:flex;justify-content:space-between;align-items:center;margin:4px 0 14px}
@@ -296,8 +293,6 @@ body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb
 .wq-pill{background:var(--surface);border:1px solid var(--border);border-radius:999px;padding:9px 14px;font-weight:700;box-shadow:var(--shadow-card)}
 .wq-iconbtn{width:48px;height:48px;border-radius:16px;background:var(--surface);border:1px solid var(--border);font-size:1.25rem;box-shadow:var(--shadow-card)}
 .hero-emerald{position:relative;overflow:hidden;border-radius:30px;padding:22px;color:#fff;background:linear-gradient(160deg,#f2b26b 0%,#c96f4a 34%,#4a3a63 72%,#1d2b3d 100%);box-shadow:var(--shadow-lift)}
-html[data-theme="women"] .hero-emerald{background:linear-gradient(160deg,#f6c6b3,#c98aa8 45%,#4c4472)}
-html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877,#b07a45 40%,#174636)}
 .hero-emerald:before{content:"🕌";position:absolute;left:-8px;bottom:-28px;font-size:170px;opacity:.28;filter:grayscale(.2)}
 .hero-emerald:after{content:"";position:absolute;inset:auto -40px -90px auto;width:260px;height:260px;border:2px solid rgba(255,255,255,.35);border-radius:50%}
 .hero-emerald>*{position:relative;z-index:1}
@@ -367,8 +362,6 @@ html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877
 /* خلفية قرآني رفيقي */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg?v=112") center top/cover no-repeat}
-html[data-theme="women"] body::before{background:linear-gradient(rgba(38,32,66,.62),rgba(38,32,66,.74)),url("bg.jpg?v=112") center top/cover no-repeat}
-html[data-theme="ivory"] body::before{background:linear-gradient(rgba(247,241,227,.74),rgba(247,241,227,.82)),url("bg.jpg?v=112") center top/cover no-repeat}
 main.wrap{position:relative;z-index:1}
 
 /* زر تحميل التطبيق */
@@ -458,7 +451,7 @@ main.wrap{position:relative;z-index:1}
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.11</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.12</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1689,8 +1682,8 @@ loadHadithOfDay();
 /* WAQAR-REDESIGN-JS */
 (function(){
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
- var theme=ls("qr-theme")||"men";
- function applyTheme(t){theme=t;document.documentElement.setAttribute("data-theme",t);ls("qr-theme",t);
+ var theme="original";try{localStorage.removeItem("qr-theme")}catch(e){}
+ function applyTheme(t){theme="original";document.documentElement.removeAttribute("data-theme");
   document.querySelectorAll(".wq-theme").forEach(function(b){b.classList.toggle("sel",b.dataset.t===t);
    var s=b.querySelector(".wq-apply"); if(s)s.textContent=b.dataset.t===t?"المظهر النشط حالياً ✓":"اضغط لتطبيق هذا المظهر";});}
  applyTheme(theme);
@@ -1698,7 +1691,7 @@ loadHadithOfDay();
  if(home&&!document.getElementById("wq-head")){
   var head=document.createElement("div");head.className="wq-head";head.id="wq-head";
   head.innerHTML='<div><div class="wq-brand">قرآني رفيقي 📖</div><div class="wq-date" id="wq-date"></div></div>'+
-   '<div class="wq-tools"><span class="wq-pill">🔥 تتبع النشاط</span><button class="wq-iconbtn" id="wq-theme-btn" aria-label="المظهر والثيمات">🎨</button></div>';
+   '<div class="wq-tools"><span class="wq-pill">🔥 تتبع النشاط</span><button class="wq-iconbtn" id="wq-theme-btn" style="display:none" aria-label="المظهر والثيمات">🎨</button></div>';
   home.insertBefore(head,home.firstChild);
   document.getElementById("wq-date").textContent=new Date().toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
   var cont=document.createElement("button");cont.className="wq-continue";cont.id="wq-continue";
@@ -2176,7 +2169,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=12, APP_VERSION_NAME="1.11";
+ var APP_VERSION_CODE=13, APP_VERSION_NAME="1.12";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
