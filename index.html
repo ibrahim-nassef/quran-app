@@ -84,9 +84,9 @@ h1.page-title{font-family:"Amiri",serif;font-size:1.9rem;margin:6px 0 2px}
   radial-gradient(120% 150% at 85% -10%,rgba(217,180,92,.28),transparent 55%),
   linear-gradient(155deg,#0f5c40 0%,#0a3d2c 48%,#062a1e 100%)}
 .view{display:none}
-.view.active{display:block;animation:rise-in .4s ease both}
+.view.active{display:block;opacity:1}
 @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.view.active{animation:none}html{scroll-behavior:auto}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* bottom nav */
 nav.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 94%,transparent);
   backdrop-filter:blur(10px);border-top:1px solid var(--border);
@@ -361,8 +361,8 @@ body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb
 .qr-upd-later{margin-top:12px;background:none;border:none;color:var(--dim);font-weight:700;padding:8px}
 
 /* خلفية قرآني رفيقي */
-body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg?v=115") center top/cover no-repeat}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg") center top/cover no-repeat}
 main.wrap{position:relative;z-index:1}
 
 /* زر تحميل التطبيق */
@@ -390,7 +390,7 @@ html[data-theme="charcoal"]{color-scheme:dark;--bg:#101214;--surface:#1b1e22;--s
 html[data-theme="white"]{color-scheme:light;--bg:#ffffff;--surface:#ffffff;--surface-2:#f2f2ee;--text:#1c2521;--dim:#68736d;--border:#e2e2da;--accent:#0a3d2c;--accent-2:#0f5c40;--accent-3:#12805c;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#c9a13f;--gold-soft:#f3e7c3;--overlay:rgba(255,255,255,.35);--hero-1:#0f5c40;--hero-2:#0a3d2c}
 html[data-theme="sunset"]{color-scheme:light;--bg:#fff1e6;--surface:#fffaf5;--surface-2:#fbe0c8;--text:#3d2418;--dim:#7d6252;--border:#efc9a8;--accent:#7c2d12;--accent-2:#c2410c;--accent-3:#f97316;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#eab308;--gold-soft:#fde68a;--overlay:rgba(100,35,5,.45);--hero-1:#c2410c;--hero-2:#7c2d12}
 html[data-theme="lavender"]{color-scheme:light;--bg:#f1f0fb;--surface:#ffffff;--surface-2:#e0def5;--text:#2c2a4a;--dim:#6b6890;--border:#c6c2e8;--accent:#3730a3;--accent-2:#5b54c7;--accent-3:#8b87e8;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#d9b45c;--gold-soft:#f0ddaa;--overlay:rgba(45,40,100,.45);--hero-1:#5b54c7;--hero-2:#2c2a6e}
-body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.jpg?v=115") center top/cover no-repeat}
+body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.jpg") center top/cover no-repeat}
 .hero-emerald{background:linear-gradient(160deg,var(--hero-1),var(--hero-2))}
 .quick-grid button:nth-child(1){background:linear-gradient(145deg,var(--accent-2),var(--accent))}
 .quick-grid button:nth-child(2){background:linear-gradient(145deg,var(--gold-bright),var(--gold))}
@@ -487,7 +487,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.15</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.16</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1748,7 +1748,7 @@ loadHadithOfDay();
   var modal=document.createElement("div");modal.className="wq-modal";modal.id="wq-modal";
   modal.innerHTML='<div class="wq-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">🎨 السمات العالمية</h2><div style="color:var(--dim);margin-top:4px">اختر سمة، وهتتحفظ على طول</div></div><button class="wq-iconbtn" id="wq-close">×</button></div><div class="wq-theme-grid">'+THEMES.map(function(t){return '<button class="wq-theme" data-t="'+t.id+'" style="background:linear-gradient(145deg,'+t.c1+','+t.c2+');color:#fff"><b>'+t.name+'</b><small>'+t.desc+'</small><div class="dots" style="color:'+t.gold+'">● ● ●</div><div class="wq-apply"></div></button>'}).join('')+'</div></div>';
   document.body.appendChild(modal);
-  document.getElementById("wq-theme-btn").onclick=function(){var m=document.getElementById("wq-modal");if(m){m.classList.add("open");applyTheme(theme)}};
+  document.getElementById("wq-theme-btn").onclick=function(){var m=document.getElementById("wq-modal");if(m){m.dataset.userOpened="1";m.classList.add("open");applyTheme(theme)}};
   document.getElementById("wq-close").onclick=function(){modal.classList.remove("open")};
   modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open");
    var b=e.target.closest(".wq-theme");if(b)applyTheme(b.dataset.t)});
@@ -2008,7 +2008,7 @@ loadHadithOfDay();
  var moreMenu=document.getElementById("more-menu");
  if(moreMenu){
    [["khatma","الختمة","اقرأ وردك وختم المصحف جزء جزء","i-book",openKhatmaPage],
-    ["themes","السمات العالمية","١٨ سمة — اختر شكلك المفضل","i-spark",function(){var m=document.getElementById("wq-modal");if(m){m.classList.add("open");applyTheme(theme)}}],
+    ["themes","السمات العالمية","١٨ سمة — اختر شكلك المفضل","i-spark",function(){var m=document.getElementById("wq-modal");if(m){m.dataset.userOpened="1";m.classList.add("open");applyTheme(theme)}}],
     ["settings","الأذان والإشعارات","الأذان والتذكيرات والصلاة على النبي ﷺ","i-clock",openSettingsPage]
    ].forEach(function(m){
      var b=document.createElement("button");b.className="menu-row";b.setAttribute("data-custom-more",m[0]);
@@ -2214,7 +2214,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=16, APP_VERSION_NAME="1.15";
+ var APP_VERSION_CODE=17, APP_VERSION_NAME="1.16";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
@@ -2418,6 +2418,21 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
     navigator.serviceWorker.register("sw.js").catch(function () {});
   });
 }
+</script>
+<script>
+/* v1.16: ضمان ظهور المحتوى عند الفتح */
+(function(){
+ function fix(){
+  var views=document.querySelectorAll(".view");
+  var active=document.querySelector(".view.active");
+  if(!active&&views.length){document.getElementById("view-home").classList.add("active");active=document.getElementById("view-home");}
+  if(active){active.style.opacity="1";active.style.visibility="visible";}
+  document.querySelectorAll(".wq-modal.open,.qr-upd.open").forEach(function(m){
+    if(!m.dataset.userOpened)m.classList.remove("open");});
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();
+ setTimeout(fix,600);
+})();
 </script>
 </body>
 </html>
