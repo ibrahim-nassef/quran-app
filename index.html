@@ -366,6 +366,12 @@ body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
 html[data-theme="women"] body::before{background:linear-gradient(rgba(38,32,66,.62),rgba(38,32,66,.74)),url("bg.jpg") center top/cover no-repeat}
 html[data-theme="ivory"] body::before{background:linear-gradient(rgba(247,241,227,.74),rgba(247,241,227,.82)),url("bg.jpg") center top/cover no-repeat}
 main.wrap{position:relative;z-index:1}
+
+/* زر تحميل التطبيق */
+.app-download{display:flex;align-items:center;justify-content:center;gap:12px;margin:16px 0 4px;padding:17px 20px;border-radius:22px;background:linear-gradient(145deg,#d9ad45,#b8860b);color:#211603;text-decoration:none;font-size:1.18rem;font-weight:900;box-shadow:0 10px 28px rgba(0,0,0,.32);border:2px solid rgba(255,235,170,.75)}
+.app-download:active{transform:scale(.985)}
+.app-download .ic{width:28px;height:28px;flex:0 0 auto}
+.app-download small{display:block;font-size:.82rem;font-weight:700;opacity:.78;margin-top:2px}
 </style>
 </head>
 <body>
@@ -398,6 +404,7 @@ main.wrap{position:relative;z-index:1}
 <symbol id="i-next" viewBox="0 0 24 24"><path d="M18 5v14L7 12z"/><path d="M5 5v14"/></symbol>
 <symbol id="i-prev" viewBox="0 0 24 24"><path d="M6 5v14l11-7z"/><path d="M19 5v14"/></symbol>
 <symbol id="i-shuffle" viewBox="0 0 24 24"><path d="M3 6h4l10 12h4"/><path d="m18 15 3 3-3 3"/><path d="M3 18h4l2.5-3M14.5 9 17 6h4"/><path d="m18 3 3 3-3 3"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></symbol>
 </defs>
 </svg>
 
@@ -422,6 +429,11 @@ main.wrap{position:relative;z-index:1}
     </div>
     <div class="prayer-strip" id="prayer-strip"></div>
   </div>
+
+  <a class="app-download" id="app-download" href="quran-app.apk" download="quran-app.apk" aria-label="تحميل تطبيق قرآني رفيقي للأندرويد">
+    <svg class="ic"><use href="#i-download"/></svg>
+    <span>حمّل تطبيق قرآني رفيقي<small>للأندرويد — اضغط هنا لتنزيل التطبيق</small></span>
+  </a>
 
   <h2 class="section-h"><svg class="ic"><use href="#i-book"/></svg>آية اليوم</h2>
   <div class="card gold-frame verse-card" id="verse-day"><div class="loading"><div class="spinner"></div>جاري تحميل آية اليوم…</div></div>
@@ -2199,6 +2211,8 @@ loadHadithOfDay();
  }
  var btn=document.getElementById("qr-check-update");
  if(btn)btn.onclick=function(){check(true)};
+ var dl=document.getElementById("app-download");
+ if(dl&&inApp)dl.style.display="none";
  /* فحص تلقائي عند الفتح داخل التطبيق بس (نسخة المتصفح بتتحدث لوحدها) */
  if(inApp)setTimeout(function(){check(false)},1800);
 })();
