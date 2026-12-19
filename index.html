@@ -31,7 +31,8 @@
 <meta name="theme-color" content="#0a3d2c" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'" />
+<noscript><link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" /></noscript>
 <script>try{var __t=localStorage.getItem("qr-theme");if(__t&&__t!=="original")document.documentElement.dataset.theme=__t}catch(e){}</script>
 <style>
 :root{
@@ -63,7 +64,7 @@ button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]
 button{cursor:pointer;color:inherit;background:none;border:none}
 :focus-visible{outline:2px solid var(--gold-bright);outline-offset:2px}
 ::selection{background:color-mix(in srgb,var(--gold) 35%,transparent)}
-.wrap{max-width:880px;margin:0 auto;padding:16px 16px 8px}
+.wrap{max-width:880px;margin:0 auto;padding:16px 16px 8px;position:relative;z-index:1}
 .font-quran{font-family:"Amiri Quran","Amiri",serif}
 .font-amiri{font-family:"Amiri",serif}
 .ic{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
@@ -88,8 +89,7 @@ h1.page-title{font-family:"Amiri",serif;font-size:1.9rem;margin:6px 0 2px}
 @keyframes rise-in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 /* bottom nav */
-nav.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 94%,transparent);
-  backdrop-filter:blur(10px);border-top:1px solid var(--border);
+nav.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 94%,transparent);border-top:1px solid var(--border);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
 nav.tabbar .row{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);height:var(--nav-h)}
 nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
@@ -304,7 +304,7 @@ body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb
 .next-prayer .label{opacity:.9}.next-prayer .name{font-size:2.4rem;font-weight:800}
 .next-prayer .count{background:rgba(255,190,120,.9);color:#3a2410;border-radius:999px;padding:10px 18px;font-size:1.5rem;font-weight:800;direction:ltr}
 .prayer-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
-.prayer-strip>*{background:rgba(20,25,45,.42);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 4px;text-align:center;backdrop-filter:blur(4px)}
+.prayer-strip>*{background:rgba(20,25,45,.42);border:1px solid rgba(255,255,255,.18);border-radius:18px;padding:10px 4px;text-align:center}
 .section-h{font-size:1.45rem;margin:26px 0 12px}
 .card{border-radius:26px}
 .quick-grid{grid-template-columns:repeat(2,1fr);gap:12px}
@@ -330,7 +330,6 @@ body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb
 .ayahs{line-height:2.35;text-align:justify}
 .ayah.sel{background:color-mix(in srgb,var(--gold) 28%,transparent);border-radius:10px}
 .ayah-panel{border-radius:28px;padding:22px}
-.tabbar,.bottom-nav,#tabbar-row{backdrop-filter:blur(14px)}
 .wq-modal{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99;display:none;align-items:flex-end;justify-content:center}
 .wq-modal.open{display:flex}
 .wq-sheet{background:var(--bg);color:var(--text);width:min(680px,100%);max-height:92vh;overflow:auto;border-radius:30px 30px 0 0;padding:22px}
@@ -361,7 +360,7 @@ body{background-image:radial-gradient(600px 300px at 80% -50px,color-mix(in srgb
 .qr-upd-later{margin-top:12px;background:none;border:none;color:var(--dim);font-weight:700;padding:8px}
 
 /* خلفية قرآني رفيقي */
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
   background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg") center top/cover no-repeat}
 main.wrap{position:relative;z-index:1}
 
@@ -487,7 +486,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.16</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.17</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -732,7 +731,11 @@ function errorHTML(txt){
   return '<div class="empty">'+esc(txt)+'<br><button class="btn-gold" style="margin-top:12px" onclick="location.reload()">حاول تاني</button></div>';
 }
 function fetchJSON(url){
-  return fetch(url).then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); });
+  var ctl = ("AbortController" in window) ? new AbortController() : null;
+  var t = ctl ? setTimeout(function(){ ctl.abort(); }, 10000) : null;
+  return fetch(url, ctl ? { signal: ctl.signal } : undefined)
+    .then(function(r){ if(t) clearTimeout(t); if(!r.ok) throw new Error(r.status); return r.json(); })
+    .catch(function(e){ if(t) clearTimeout(t); throw e; });
 }
 
 /* ---------- الحالة (في الجلسة بس) ---------- */
@@ -1709,9 +1712,7 @@ function renderFavorites(){
 
 /* ---------- بداية التشغيل ---------- */
 goTab("home");
-loadPrayer();
-loadVerseOfDay();
-loadHadithOfDay();
+setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400);
 </script>
 
 <script>
@@ -1770,9 +1771,9 @@ loadHadithOfDay();
    .observe(document.getElementById("ayah-panel"),{childList:true});
  }
  // tasbih beads decoration when rendered
- new MutationObserver(function(){var b=document.getElementById("tasbih-btn");
-  if(b&&!document.getElementById("wq-beads")){var d=document.createElement("div");d.className="tasbih-beads";d.id="wq-beads";d.textContent="🟢🟢🟢🟢🟢🟢🟢";b.after(d)}})
-  .observe(document.body,{childList:true,subtree:true});
+ var tasObs=new MutationObserver(function(){var b=document.getElementById("tasbih-btn");
+  if(b&&!document.getElementById("wq-beads")){var d=document.createElement("div");d.className="tasbih-beads";d.id="wq-beads";d.textContent="🟢🟢🟢🟢🟢🟢🟢";b.after(d);tasObs.disconnect();}});
+  tasObs.observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 
@@ -1856,7 +1857,15 @@ loadHadithOfDay();
        webTimers.push(setTimeout(tick,iv));};
      webTimers.push(setTimeout(tick,iv));}
  }
+ var applyTimer=null,applyPendingTimes=null,applyHasTimes=false;
  function applyReminders(times){
+   if(times!==undefined){applyPendingTimes=times;applyHasTimes=true;}
+   if(applyTimer)clearTimeout(applyTimer);
+   applyTimer=setTimeout(function(){applyTimer=null;
+     doApplyReminders(applyHasTimes?applyPendingTimes:undefined);
+     applyHasTimes=false;applyPendingTimes=null;},800);
+ }
+ function doApplyReminders(times){
    saveCfg();
    if(native){
      try{AndroidAdhan.setAdhan(cfg.adhan,cfg.muezzin,JSON.stringify(times||jget("qr-prayer-times",[])))}catch(e){}
@@ -1951,7 +1960,7 @@ loadHadithOfDay();
  // refresh times when city changes
  var cs=document.getElementById("city-select");
  if(cs)cs.addEventListener("change",function(){setTimeout(fetchWeekTimes,300)});
- fetchWeekTimes(); applyReminders();
+ setTimeout(function(){ fetchWeekTimes(); applyReminders(); }, 2500);
 
  // ---- Khatma: tile on home opens reading directly; full grid on its own page ----
  var kh=jget("qr-khatma",{done:{},days:[],wird:1,started:null,completed:0});
@@ -2214,7 +2223,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=17, APP_VERSION_NAME="1.16";
+ var APP_VERSION_CODE=18, APP_VERSION_NAME="1.17";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

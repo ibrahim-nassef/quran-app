@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 17,
-  "latestVersionName": "1.16",
+  "latestVersionCode": 18,
+  "latestVersionName": "1.17",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "إصلاح الشاشة الفاضية عند فتح التطبيق. حدّث عشان المحتوى يظهر على طول.",
+  "message": "إصلاح تعليق التطبيق عند الفتح وتسريع بدايته. حدّث عشان يفتح على طول.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
