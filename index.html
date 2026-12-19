@@ -90,9 +90,9 @@ h1.page-title{font-family:"Amiri",serif;font-size:1.9rem;margin:6px 0 2px}
 nav.tabbar{position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--surface) 94%,transparent);
   backdrop-filter:blur(10px);border-top:1px solid var(--border);
   padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
-nav.tabbar .row{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr);height:var(--nav-h)}
+nav.tabbar .row{max-width:880px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr);height:var(--nav-h)}
 nav.tabbar button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
-  font-size:.72rem;font-weight:600;color:var(--dim);min-height:var(--nav-h)}
+  font-size:.66rem;font-weight:600;color:var(--dim);min-height:var(--nav-h)}
 nav.tabbar button.active{color:var(--accent-3)}
 nav.tabbar button.active .ic{stroke:var(--gold)}
 /* home */
@@ -366,9 +366,9 @@ html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877
 
 /* خلفية قرآني رفيقي */
 body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg") center top/cover no-repeat}
-html[data-theme="women"] body::before{background:linear-gradient(rgba(38,32,66,.62),rgba(38,32,66,.74)),url("bg.jpg") center top/cover no-repeat}
-html[data-theme="ivory"] body::before{background:linear-gradient(rgba(247,241,227,.74),rgba(247,241,227,.82)),url("bg.jpg") center top/cover no-repeat}
+  background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg?v=112") center top/cover no-repeat}
+html[data-theme="women"] body::before{background:linear-gradient(rgba(38,32,66,.62),rgba(38,32,66,.74)),url("bg.jpg?v=112") center top/cover no-repeat}
+html[data-theme="ivory"] body::before{background:linear-gradient(rgba(247,241,227,.74),rgba(247,241,227,.82)),url("bg.jpg?v=112") center top/cover no-repeat}
 main.wrap{position:relative;z-index:1}
 
 /* زر تحميل التطبيق */
@@ -386,6 +386,7 @@ main.wrap{position:relative;z-index:1}
 <symbol id="i-head" viewBox="0 0 24 24"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><path d="M4 15a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2H3v-7h1z"/><path d="M20 15a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h1v-7h-1z"/></symbol>
 <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M8 21h12a2 2 0 0 0 2-2v-2H10v2a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2h4"/><path d="M19 17V5a2 2 0 0 0-2-2H4"/></symbol>
 <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></symbol>
+<symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 8-3 8h18s-3-1-3-8"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></symbol>
 <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
 <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
 <symbol id="i-pause" viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></symbol>
@@ -457,7 +458,7 @@ main.wrap{position:relative;z-index:1}
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.10</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.11</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -552,6 +553,13 @@ main.wrap{position:relative;z-index:1}
     <div class="progress" role="progressbar" aria-label="تقدم الأذكار"><div id="adhkar-progress" style="width:0%"></div></div>
     <div id="adhkar-items"></div>
   </div>
+</section>
+
+<!-- الأذان -->
+<section class="view" id="view-adhan">
+  <h1 class="page-title">الأذان</h1>
+  <p class="page-sub">الأذان والتذكيرات والصلاة على النبي ﷺ</p>
+  <div id="adhan-body"></div>
 </section>
 
 <!-- المزيد -->
@@ -711,6 +719,7 @@ var TABS = [
   { id:"listen", label:"الاستماع", icon:"i-head" },
   { id:"hadith", label:"الأحاديث", icon:"i-scroll" },
   { id:"adhkar", label:"الأذكار", icon:"i-spark" },
+  { id:"adhan", label:"الأذان", icon:"i-bell" },
   { id:"more", label:"المزيد", icon:"i-grid" }
 ];
 $("tabbar-row").innerHTML = TABS.map(function(t){
@@ -1866,7 +1875,9 @@ loadHadithOfDay();
   (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لازم توافق على إذن الإشعارات عشان التذكيرات توصلك</span><button class="btn-gold" id="rem-perm">تفعيل الإشعارات</button></div>':"")+
   (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لو الأذان اتأخر، فعّل «المنبهات الدقيقة» من إعدادات أندرويد</span><button class="btn-gold" id="rem-exact">فتح الإعداد</button></div>':"");
  var holder=document.createElement("div");holder.id="rem-holder";holder.hidden=true;
- document.body.appendChild(holder);holder.appendChild(card);
+ document.body.appendChild(holder);
+ var adhanBody=document.getElementById("adhan-body");
+ if(adhanBody)adhanBody.appendChild(card);else holder.appendChild(card);
  function syncUI(){document.getElementById("rem-adhan").checked=cfg.adhan;
    document.getElementById("rem-salawat").checked=cfg.salawat;
    document.getElementById("rem-muezzin").value=cfg.muezzin;
@@ -1933,7 +1944,7 @@ loadHadithOfDay();
  if(contBtn)contBtn.after(tile);
  else{var heroEl=home.querySelector(".hero-emerald");if(heroEl)heroEl.after(tile);else home.appendChild(tile);}
 
- function rescueCards(){[card,kcard].forEach(function(c){
+ function rescueCards(){[kcard].forEach(function(c){
    if(c.parentNode&&c.parentNode.id==="more-body")holder.appendChild(c);});}
  function openCustomPage(id,title,sub,node){
    rescueCards();
@@ -1946,8 +1957,12 @@ loadHadithOfDay();
    var body=document.getElementById("more-body");body.innerHTML="";body.appendChild(node);
    window.scrollTo(0,0);
  }
- function openSettingsPage(){openCustomPage("custom-settings","الأذان والإشعارات",
-   "الأذان والتذكيرات والصلاة على النبي ﷺ",card);}
+ function openSettingsPage(){
+   var b=document.getElementById("adhan-body");
+   if(b&&card.parentNode!==b)b.appendChild(card);
+   if(typeof goTab==="function")goTab("adhan");
+   window.scrollTo(0,0);
+ }
  function openKhatmaPage(){drawKhatma();openCustomPage("custom-khatma","الختمة",
    "دوس على أي جزء واقرأه في المصحف",kcard);}
  if(typeof openMore==="function"){var origOpenMore=openMore;
@@ -2161,7 +2176,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=11, APP_VERSION_NAME="1.10";
+ var APP_VERSION_CODE=12, APP_VERSION_NAME="1.11";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

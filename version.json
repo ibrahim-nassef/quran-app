@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 11,
-  "latestVersionName": "1.10",
+  "latestVersionCode": 12,
+  "latestVersionName": "1.11",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "في إصدار جديد من «قرآني رفيقي» فيه زر رجوع في الجنب يرجعك للصفحة اللي قبلها بدل الخروج من البرنامج. حدّث عشان تستخدمه.",
+  "message": "في إصدار جديد من «قرآني رفيقي» بخلفية «رفيق قلبك» وزر الأذان والأحاديث في شريط التنقل. حدّث عشان تشوفها.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
