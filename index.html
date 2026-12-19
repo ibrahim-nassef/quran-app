@@ -4,7 +4,9 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<link rel="icon" href="data:," />
+<link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
 <title>قرآني رفيقي | قرآن وأذكار وأحاديث</title>
 <meta name="description" content="قرآني رفيقي — تطبيق قرآن مجاني: المصحف كاملاً بالرسم العثماني مع التفسير الميسر والبحث، الاستماع لتلاوات ١٠ قرّاء، ١٤ كتاباً من كتب الحديث، أذكار الصباح والمساء، السبحة الإلكترونية، مواقيت الصلاة واتجاه القبلة وأسماء الله الحسنى." />
 <meta name="keywords" content="قرآني رفيقي, قرآن, مصحف, أذكار, أحاديث, تفسير, تلاوة, مواقيت الصلاة, قبلة, سبحة, تطبيق قرآن, صدقة جارية" />
@@ -17,7 +19,9 @@
 <meta property="og:description" content="المصحف كاملاً مع التفسير والاستماع، أحاديث، أذكار، مواقيت صلاة وقبلة — تطبيق قرآن مجاني." />
 <meta property="og:url" content="https://ibrahim-nassef.github.io/quran-app/" />
 <meta property="og:locale" content="ar_EG" />
-<meta name="twitter:card" content="summary" />
+<meta property="og:image" content="https://ibrahim-nassef.github.io/quran-app/og-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:image" content="https://ibrahim-nassef.github.io/quran-app/og-image.png" />
 <meta name="twitter:title" content="قرآني رفيقي | قرآن وأذكار وأحاديث" />
 <meta name="twitter:description" content="المصحف كاملاً مع التفسير والاستماع، أحاديث، أذكار، مواقيت صلاة وقبلة — تطبيق قرآن مجاني." />
 <meta name="theme-color" content="#0a3d2c" />
@@ -355,6 +359,13 @@ html[data-theme="ivory"] .hero-emerald{background:linear-gradient(160deg,#e8b877
 .qr-upd-box .btn-gold{display:block;width:100%;margin-top:14px;padding:14px;border-radius:16px;font-size:1.05rem}
 .qr-upd-apk{display:block;width:100%;margin-top:10px;padding:13px;border-radius:16px;background:var(--surface);border:1px solid var(--border);color:var(--text);font-weight:700}
 .qr-upd-later{margin-top:12px;background:none;border:none;color:var(--dim);font-weight:700;padding:8px}
+
+/* خلفية قرآني رفيقي */
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:linear-gradient(rgba(4,32,22,.58),rgba(4,32,22,.72)),url("bg.jpg") center top/cover no-repeat}
+html[data-theme="women"] body::before{background:linear-gradient(rgba(38,32,66,.62),rgba(38,32,66,.74)),url("bg.jpg") center top/cover no-repeat}
+html[data-theme="ivory"] body::before{background:linear-gradient(rgba(247,241,227,.74),rgba(247,241,227,.82)),url("bg.jpg") center top/cover no-repeat}
+main.wrap{position:relative;z-index:1}
 </style>
 </head>
 <body>
