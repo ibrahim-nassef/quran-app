@@ -32,6 +32,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Amiri:ital,wght@0,400;0,700;1,400&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<script>try{var __t=localStorage.getItem("qr-theme");if(__t&&__t!=="original")document.documentElement.dataset.theme=__t}catch(e){}</script>
 <style>
 :root{
   color-scheme:light dark;
@@ -369,6 +370,41 @@ main.wrap{position:relative;z-index:1}
 .app-download:active{transform:scale(.985)}
 .app-download .ic{width:28px;height:28px;flex:0 0 auto}
 .app-download small{display:block;font-size:.82rem;font-weight:700;opacity:.78;margin-top:2px}
+
+/* سمات عالمية */
+:root{--overlay:rgba(4,32,22,.62);--hero-1:#0f5c40;--hero-2:#062a1e}
+html[data-theme="makkah"]{color-scheme:dark;--bg:#070707;--surface:#151310;--surface-2:#211c14;--text:#f7ecd2;--dim:#b8a888;--border:#3d3320;--accent:#17130c;--accent-2:#8a6a1f;--accent-3:#d4af37;--on-accent:#fffaf0;--gold:#c9a13f;--gold-bright:#f0d27a;--gold-soft:#4a3d1e;--overlay:rgba(0,0,0,.72);--hero-1:#2a2110;--hero-2:#050505}
+html[data-theme="madinah"]{color-scheme:light;--bg:#eef6ec;--surface:#ffffff;--surface-2:#dcecdf;--text:#173326;--dim:#5d7466;--border:#bfd8c2;--accent:#14532d;--accent-2:#1d7a4f;--accent-3:#25a06a;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#d9b45c;--gold-soft:#f3e3ae;--overlay:rgba(10,61,44,.48);--hero-1:#1d7a4f;--hero-2:#0b3d2e}
+html[data-theme="andalus"]{color-scheme:light;--bg:#eaf1fb;--surface:#ffffff;--surface-2:#d8e6f7;--text:#16283f;--dim:#5c6f86;--border:#b9cfe9;--accent:#123a6d;--accent-2:#1d5fae;--accent-3:#2f83d1;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#e3c878;--gold-soft:#f5e6b8;--overlay:rgba(10,35,70,.55);--hero-1:#1d5fae;--hero-2:#0b274c}
+html[data-theme="ottoman"]{color-scheme:light;--bg:#f7ecec;--surface:#fffafa;--surface-2:#efd9d9;--text:#3a1d22;--dim:#7a5a5e;--border:#dfbcbc;--accent:#5b1220;--accent-2:#8e2434;--accent-3:#b83a4b;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#d9b45c;--gold-soft:#f0ddaa;--overlay:rgba(55,8,18,.55);--hero-1:#8e2434;--hero-2:#3d0a14}
+html[data-theme="moroccan"]{color-scheme:light;--bg:#e8f7f5;--surface:#ffffff;--surface-2:#cfeeea;--text:#123a38;--dim:#52736f;--border:#a9d8d2;--accent:#075e63;--accent-2:#0b8580;--accent-3:#16a79d;--on-accent:#fffaf0;--gold:#c47b25;--gold-bright:#e8b45c;--gold-soft:#f6dfae;--overlay:rgba(4,55,58,.5);--hero-1:#0b8580;--hero-2:#043f45}
+html[data-theme="persian"]{color-scheme:light;--bg:#e9f4fb;--surface:#ffffff;--surface-2:#d3e9f6;--text:#173044;--dim:#5b7286;--border:#aecfe6;--accent:#0b4f6c;--accent-2:#0e7490;--accent-3:#06b6d4;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#e8c877;--gold-soft:#f5e6b8;--overlay:rgba(5,45,70,.52);--hero-1:#0e7490;--hero-2:#083344}
+html[data-theme="midnight"]{color-scheme:dark;--bg:#060b1d;--surface:#101a33;--surface-2:#18264a;--text:#eef2ff;--dim:#a7b4d4;--border:#2a3a66;--accent:#101a33;--accent-2:#274690;--accent-3:#4f83e3;--on-accent:#fffaf0;--gold:#d9b45c;--gold-bright:#f0d27a;--gold-soft:#4a3d1e;--overlay:rgba(3,8,28,.72);--hero-1:#274690;--hero-2:#060b1d}
+html[data-theme="royal"]{color-scheme:light;--bg:#f3eefb;--surface:#ffffff;--surface-2:#e4d9f7;--text:#2d1b4e;--dim:#6f6190;--border:#cdbce9;--accent:#3b1470;--accent-2:#6427b8;--accent-3:#8b5cf6;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#e8c877;--gold-soft:#f5e6b8;--overlay:rgba(35,10,70,.52);--hero-1:#6427b8;--hero-2:#25094d}
+html[data-theme="rose"]{color-scheme:light;--bg:#fdf0f3;--surface:#ffffff;--surface-2:#f8dce5;--text:#44222e;--dim:#80606b;--border:#efc2d0;--accent:#7c2d4e;--accent-2:#b44a72;--accent-3:#e0789a;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#e8c877;--gold-soft:#f6e3ae;--overlay:rgba(90,25,50,.42);--hero-1:#b44a72;--hero-2:#5c1d38}
+html[data-theme="ivory"]{color-scheme:light;--bg:#fffaf0;--surface:#ffffff;--surface-2:#f1e7d0;--text:#2b3325;--dim:#6d725f;--border:#e0d3ae;--accent:#4a5d23;--accent-2:#6b8e23;--accent-3:#8fbc4a;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#c9a13f;--gold-soft:#ecd9a8;--overlay:rgba(80,70,35,.38);--hero-1:#6b8e23;--hero-2:#35451a}
+html[data-theme="desert"]{color-scheme:light;--bg:#fbf0dd;--surface:#fffaf0;--surface-2:#f3ddba;--text:#3d2a16;--dim:#7d674d;--border:#e6c99a;--accent:#7c4a12;--accent-2:#b96f1e;--accent-3:#e09543;--on-accent:#fffaf0;--gold:#8a5a12;--gold-bright:#d9a441;--gold-soft:#f3dfae;--overlay:rgba(90,55,10,.45);--hero-1:#b96f1e;--hero-2:#5c3408}
+html[data-theme="ocean"]{color-scheme:light;--bg:#e8f6fb;--surface:#ffffff;--surface-2:#cfeaf5;--text:#123240;--dim:#52707f;--border:#a9d4e6;--accent:#075985;--accent-2:#0284c7;--accent-3:#38bdf8;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#e8c877;--gold-soft:#f5e6b8;--overlay:rgba(4,55,85,.5);--hero-1:#0284c7;--hero-2:#063a5c}
+html[data-theme="forest"]{color-scheme:light;--bg:#edf5e9;--surface:#ffffff;--surface-2:#d9ead2;--text:#1d331f;--dim:#5e735f;--border:#b7d3ae;--accent:#1b4332;--accent-2:#2d6a4f;--accent-3:#40916c;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#d9b45c;--gold-soft:#f0ddaa;--overlay:rgba(12,50,32,.52);--hero-1:#2d6a4f;--hero-2:#102b1e}
+html[data-theme="charcoal"]{color-scheme:dark;--bg:#101214;--surface:#1b1e22;--surface-2:#262b31;--text:#f2f4f6;--dim:#a7b0ba;--border:#343b44;--accent:#1b1e22;--accent-2:#3d4754;--accent-3:#7d8a99;--on-accent:#fffaf0;--gold:#c9a13f;--gold-bright:#e8c877;--gold-soft:#4a3d1e;--overlay:rgba(0,0,0,.68);--hero-1:#3d4754;--hero-2:#101214}
+html[data-theme="white"]{color-scheme:light;--bg:#ffffff;--surface:#ffffff;--surface-2:#f2f2ee;--text:#1c2521;--dim:#68736d;--border:#e2e2da;--accent:#0a3d2c;--accent-2:#0f5c40;--accent-3:#12805c;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#c9a13f;--gold-soft:#f3e7c3;--overlay:rgba(255,255,255,.35);--hero-1:#0f5c40;--hero-2:#0a3d2c}
+html[data-theme="sunset"]{color-scheme:light;--bg:#fff1e6;--surface:#fffaf5;--surface-2:#fbe0c8;--text:#3d2418;--dim:#7d6252;--border:#efc9a8;--accent:#7c2d12;--accent-2:#c2410c;--accent-3:#f97316;--on-accent:#fffaf0;--gold:#b8860b;--gold-bright:#eab308;--gold-soft:#fde68a;--overlay:rgba(100,35,5,.45);--hero-1:#c2410c;--hero-2:#7c2d12}
+html[data-theme="lavender"]{color-scheme:light;--bg:#f1f0fb;--surface:#ffffff;--surface-2:#e0def5;--text:#2c2a4a;--dim:#6b6890;--border:#c6c2e8;--accent:#3730a3;--accent-2:#5b54c7;--accent-3:#8b87e8;--on-accent:#fffaf0;--gold:#a87f24;--gold-bright:#d9b45c;--gold-soft:#f0ddaa;--overlay:rgba(45,40,100,.45);--hero-1:#5b54c7;--hero-2:#2c2a6e}
+body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.jpg?v=114") center top/cover no-repeat}
+.hero-emerald{background:linear-gradient(160deg,var(--hero-1),var(--hero-2))}
+.quick-grid button:nth-child(1){background:linear-gradient(145deg,var(--accent-2),var(--accent))}
+.quick-grid button:nth-child(2){background:linear-gradient(145deg,var(--gold-bright),var(--gold))}
+.quick-grid button:nth-child(3){background:linear-gradient(145deg,var(--accent-3),var(--accent-2))}
+.quick-grid button:nth-child(4){background:linear-gradient(145deg,color-mix(in srgb,var(--gold) 75%,var(--accent)),var(--accent))}
+.quick-grid button:nth-child(5){background:linear-gradient(145deg,var(--accent-3),var(--accent))}
+.quick-grid button:nth-child(6){background:linear-gradient(145deg,var(--gold),var(--accent))}
+.quick-grid button:nth-child(7){background:linear-gradient(145deg,color-mix(in srgb,var(--accent-2) 70%,var(--gold)),var(--accent-2))}
+.quick-grid button:nth-child(8){background:linear-gradient(145deg,var(--gold-bright),var(--accent-2))}
+.wq-theme-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.wq-theme{margin:0;padding:18px 14px;min-height:132px;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:var(--shadow-card)}
+.wq-theme b{font-size:1.12rem}.wq-theme .wq-apply{font-size:.82rem;margin-top:8px;font-weight:800}
+.wq-theme.sel{outline:3px solid var(--gold-bright);outline-offset:2px}
+@media(max-width:420px){.wq-theme-grid{grid-template-columns:1fr 1fr;gap:9px}.wq-theme{padding:14px 11px;min-height:122px}}
 </style>
 </head>
 <body>
@@ -451,7 +487,7 @@ main.wrap{position:relative;z-index:1}
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.13</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.14</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1682,8 +1718,9 @@ loadHadithOfDay();
 /* WAQAR-REDESIGN-JS */
 (function(){
  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
- var theme="original";try{localStorage.removeItem("qr-theme")}catch(e){}
- function applyTheme(t){theme="original";document.documentElement.removeAttribute("data-theme");
+ var THEMES=[{"id": "original", "name": "الزمردي الأصلي", "desc": "أخضر وذهبي — سمة قرآني رفيقي", "c1": "#0f5c40", "c2": "#062a1e", "gold": "#c9a13f", "light": true}, {"id": "makkah", "name": "مكة الأسود الذهبي", "desc": "أسود فخم ولمسات ذهبية", "c1": "#2a2110", "c2": "#050505", "gold": "#f0d27a", "light": false}, {"id": "madinah", "name": "المدينة المنورة", "desc": "أخضر هادئ ونور دافئ", "c1": "#1d7a4f", "c2": "#0b3d2e", "gold": "#d9b45c", "light": true}, {"id": "andalus", "name": "الأندلس", "desc": "أزرق ملكي وذهبي أندلسي", "c1": "#1d5fae", "c2": "#0b274c", "gold": "#e3c878", "light": true}, {"id": "ottoman", "name": "العثماني", "desc": "عنابي وبرونز ملكي", "c1": "#8e2434", "c2": "#3d0a14", "gold": "#d9b45c", "light": true}, {"id": "moroccan", "name": "المغربي", "desc": "فيروزي وزخارف دافئة", "c1": "#0b8580", "c2": "#043f45", "gold": "#e8b45c", "light": true}, {"id": "persian", "name": "الفارسي", "desc": "تركوازي ولازوردي", "c1": "#0e7490", "c2": "#083344", "gold": "#e8c877", "light": true}, {"id": "midnight", "name": "ليل رمضان", "desc": "كحلي ونجوم ذهبية", "c1": "#274690", "c2": "#060b1d", "gold": "#f0d27a", "light": false}, {"id": "royal", "name": "البنفسجي الملكي", "desc": "بنفسجي عميق وذهبي", "c1": "#6427b8", "c2": "#25094d", "gold": "#e8c877", "light": true}, {"id": "rose", "name": "وردي هادئ", "desc": "وردي ناعم وأبيض", "c1": "#b44a72", "c2": "#5c1d38", "gold": "#e8c877", "light": true}, {"id": "ivory", "name": "العاجي", "desc": "أبيض عاجي وزيتوني", "c1": "#6b8e23", "c2": "#35451a", "gold": "#c9a13f", "light": true}, {"id": "desert", "name": "رمال الصحراء", "desc": "رملي وبرتقالي دافئ", "c1": "#b96f1e", "c2": "#5c3408", "gold": "#d9a441", "light": true}, {"id": "ocean", "name": "المحيط", "desc": "أزرق بحري وسماوي", "c1": "#0284c7", "c2": "#063a5c", "gold": "#e8c877", "light": true}, {"id": "forest", "name": "الغابة", "desc": "أخضر طبيعي عميق", "c1": "#2d6a4f", "c2": "#102b1e", "gold": "#d9b45c", "light": true}, {"id": "charcoal", "name": "الفحمي", "desc": "رمادي داكن وأبيض", "c1": "#3d4754", "c2": "#101214", "gold": "#e8c877", "light": false}, {"id": "white", "name": "الأبيض النقي", "desc": "أبيض بسيط وذهبي خفيف", "c1": "#0f5c40", "c2": "#0a3d2c", "gold": "#c9a13f", "light": true}, {"id": "sunset", "name": "غروب الشمس", "desc": "برتقالي ووردي غروب", "c1": "#c2410c", "c2": "#7c2d12", "gold": "#eab308", "light": true}, {"id": "lavender", "name": "اللافندر", "desc": "لافندر وفضي هادئ", "c1": "#5b54c7", "c2": "#2c2a6e", "gold": "#d9b45c", "light": true}];
+ var theme=ls("qr-theme")||"original"; if(!THEMES.some(function(x){return x.id===theme}))theme="original";
+ function applyTheme(t){theme=t; if(t==="original")document.documentElement.removeAttribute("data-theme");else document.documentElement.dataset.theme=t; ls("qr-theme",t); var th=THEMES.filter(function(x){return x.id===t})[0]; var meta=document.querySelector('meta[name="theme-color"]'); if(meta&&th)meta.content=th.c2;
   document.querySelectorAll(".wq-theme").forEach(function(b){b.classList.toggle("sel",b.dataset.t===t);
    var s=b.querySelector(".wq-apply"); if(s)s.textContent=b.dataset.t===t?"المظهر النشط حالياً ✓":"اضغط لتطبيق هذا المظهر";});}
  applyTheme(theme);
@@ -1691,7 +1728,7 @@ loadHadithOfDay();
  if(home&&!document.getElementById("wq-head")){
   var head=document.createElement("div");head.className="wq-head";head.id="wq-head";
   head.innerHTML='<div><div class="wq-brand">قرآني رفيقي 📖</div><div class="wq-date" id="wq-date"></div></div>'+
-   '<div class="wq-tools"><span class="wq-pill">🔥 تتبع النشاط</span><button class="wq-iconbtn" id="wq-theme-btn" style="display:none" aria-label="المظهر والثيمات">🎨</button></div>';
+   '<div class="wq-tools"><span class="wq-pill">🔥 تتبع النشاط</span><button class="wq-iconbtn" id="wq-theme-btn" aria-label="السمات" title="السمات">🎨</button></div>';
   home.insertBefore(head,home.firstChild);
   document.getElementById("wq-date").textContent=new Date().toLocaleDateString("ar-EG",{day:"numeric",month:"long",year:"numeric"});
   var cont=document.createElement("button");cont.className="wq-continue";cont.id="wq-continue";
@@ -1709,12 +1746,9 @@ loadHadithOfDay();
    box.querySelectorAll("button").forEach(function(b){b.onclick=function(){done[b.dataset.i]=!done[b.dataset.i];ls("qr-prayers",JSON.stringify(done));drawTrack()}})}
   drawTrack();
   var modal=document.createElement("div");modal.className="wq-modal";modal.id="wq-modal";
-  modal.innerHTML='<div class="wq-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">المظهر والثيمات</h2><button class="wq-iconbtn" id="wq-close">×</button></div>'+
-   '<button class="wq-theme" data-t="men"><b style="font-size:1.4rem">الثيم الرجالي</b><small>فخامة ليلية داكنة بلمسات البرونز والعنبر</small><div class="dots">⚪🟠🟤⚫⚫</div><div class="wq-apply"></div></button>'+
-   '<button class="wq-theme" data-t="ivory"><b style="font-size:1.4rem">العاجي</b><small>ضوء اللؤلؤ وخضرة الزيتون ولمسة من النحاس</small><div class="dots">⚫🟢🟤⚪</div><div class="wq-apply"></div></button>'+
-   '<button class="wq-theme" data-t="women"><b style="font-size:1.4rem">الثيم النسائي</b><small>أناقة حالمة بدرجات اللافندر والوردي الدافئ</small><div class="dots">⚪🩷💜⚫⚫</div><div class="wq-apply"></div></button></div>';
+  modal.innerHTML='<div class="wq-sheet"><div style="display:flex;justify-content:space-between;align-items:center"><div><h2 style="margin:0">🎨 السمات العالمية</h2><div style="color:var(--dim);margin-top:4px">اختر سمة، وهتتحفظ على طول</div></div><button class="wq-iconbtn" id="wq-close">×</button></div><div class="wq-theme-grid">'+THEMES.map(function(t){return '<button class="wq-theme" data-t="'+t.id+'" style="background:linear-gradient(145deg,'+t.c1+','+t.c2+');color:#fff"><b>'+t.name+'</b><small>'+t.desc+'</small><div class="dots" style="color:'+t.gold+'">● ● ●</div><div class="wq-apply"></div></button>'}).join('')+'</div></div>';
   document.body.appendChild(modal);
-  document.getElementById("wq-theme-btn").onclick=function(){modal.classList.add("open");applyTheme(theme)};
+  document.getElementById("wq-theme-btn").onclick=function(){var m=document.getElementById("wq-modal");if(m){m.classList.add("open");applyTheme(theme)}};
   document.getElementById("wq-close").onclick=function(){modal.classList.remove("open")};
   modal.addEventListener("click",function(e){if(e.target===modal)modal.classList.remove("open");
    var b=e.target.closest(".wq-theme");if(b)applyTheme(b.dataset.t)});
@@ -1974,6 +2008,7 @@ loadHadithOfDay();
  var moreMenu=document.getElementById("more-menu");
  if(moreMenu){
    [["khatma","الختمة","اقرأ وردك وختم المصحف جزء جزء","i-book",openKhatmaPage],
+    ["themes","السمات العالمية","١٨ سمة — اختر شكلك المفضل","i-spark",function(){var m=document.getElementById("wq-modal");if(m){m.classList.add("open");applyTheme(theme)}}],
     ["settings","الأذان والإشعارات","الأذان والتذكيرات والصلاة على النبي ﷺ","i-clock",openSettingsPage]
    ].forEach(function(m){
      var b=document.createElement("button");b.className="menu-row";b.setAttribute("data-custom-more",m[0]);
@@ -2179,7 +2214,7 @@ loadHadithOfDay();
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=14, APP_VERSION_NAME="1.13";
+ var APP_VERSION_CODE=15, APP_VERSION_NAME="1.14";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
