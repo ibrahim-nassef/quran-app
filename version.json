@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 18,
-  "latestVersionName": "1.17",
+  "latestVersionCode": 19,
+  "latestVersionName": "1.18",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "إصلاح تعليق التطبيق عند الفتح وتسريع بدايته. حدّث عشان يفتح على طول.",
+  "message": "التطبيق بقى يشتغل كله من غير نت: الأذان والمواقيت والمصحف والتفسير والأحاديث. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
