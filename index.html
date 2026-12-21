@@ -171,6 +171,9 @@ nav.tabbar button.active .ic{stroke:var(--gold)}
 .ayahs .ayah{cursor:pointer;border-radius:6px;padding:2px 1px}
 .ayahs .ayah.sel{background:color-mix(in srgb,var(--gold) 22%,transparent)}
 .ayahs .ayah.playing{background:color-mix(in srgb,var(--accent-3) 20%,transparent)}
+.ayahs .w,.ayah-panel .txt .w,.basmala .w{cursor:pointer;border-radius:5px;padding:0 1px;transition:background .15s}
+.ayahs .w:active,.ayah-panel .txt .w:active,.basmala .w:active{background:color-mix(in srgb,var(--gold) 35%,transparent)}
+.w.word-playing{background:color-mix(in srgb,var(--gold) 45%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 45%,transparent)}
 .ayah-marker{display:inline-flex;align-items:center;justify-content:center;min-width:1.9em;height:1.9em;
   padding:0 .25em;margin:0 .3em;border:1.5px solid var(--gold);border-radius:999px;color:var(--gold);
   font-size:.52em;font-family:"IBM Plex Sans Arabic",sans-serif;font-weight:600;vertical-align:middle;
@@ -1165,9 +1168,9 @@ document.addEventListener("keydown", function(e){
 var reader = { surah:null, ayahs:[], tafsir:[], selected:null };
 function stripBasmala(text, surahNum){
   if (surahNum === 1 || surahNum === 9) return text;
-  var marker = "ٱلرَّحِيمِ ";
-  var i = text.indexOf(marker);
-  if (text.indexOf("بِسْمِ") === 0 && i > -1 && i < 60) return text.slice(i + marker.length);
+  /* البسملة في أول آية من كل سورة (غير الفاتحة والتوبة) مش جزء من الآية: شيل أول 4 كلمات */
+  var toks = String(text).split(/\s+/);
+  if (toks.length > 4 && toks[0].indexOf("بِسْمِ") === 0) return toks.slice(4).join(" ");
   return text;
 }
 function openSurah(n, ayahNum){
@@ -1194,18 +1197,67 @@ function openSurah(n, ayahNum){
       $("reader-body").innerHTML = errorHTML("مش قادر أوصل لنص السورة دلوقتي، حاول تاني.");
     });
 }
+/* ---------- نطق الكلمة: اضغط على أي كلمة تسمعها لوحدها (v1.19) ---------- */
+var wordAudio = null;
+function pad3(n){ return String(n).padStart(3,"0"); }
+function ayahWordsHTML(text, surahNum, ayahNum){
+  var pos = 0, out = [];
+  String(text).split(/\s+/).filter(Boolean).forEach(function(tok){
+    if (/[\u0621-\u064A\u0671-\u06D3]/.test(tok)){
+      pos++;
+      out.push('<span class="w" data-w-surah="'+surahNum+'" data-w-ayah="'+ayahNum+'" data-w-pos="'+pos+'">'+esc(tok)+'</span>');
+    } else if (out.length){
+      /* علامة وقف لوحدها: تلزق في الكلمة اللي قبلها من غير ما تاخد رقم */
+      out[out.length-1] = out[out.length-1].replace(/<\/span>$/, " " + esc(tok) + "</span>");
+    } else {
+      out.push(esc(tok));
+    }
+  });
+  return out.join(" ");
+}
+function basmalaWordsHTML(){
+  return ayahWordsHTML("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", 1, 1);
+}
+function playWord(surahNum, ayahNum, pos, el){
+  var src = "https://audio.qurancdn.com/wbw/" + pad3(surahNum) + "_" + pad3(ayahNum) + "_" + pad3(pos) + ".mp3";
+  /* لو الكلمة اتسمعت قبل كده هتشتغل من الجهاز أوفلاين، ولو لأ تتحفظ للمرة الجاية */
+  try{
+    if (window.AndroidAdhan && AndroidAdhan.audioPath){
+      var local = AndroidAdhan.audioPath(src);
+      if (local) src = local;
+      else if (AndroidAdhan.cacheAudio) AndroidAdhan.cacheAudio(src);
+    }
+  }catch(e){}
+  try{ if (!audio.paused) audio.pause(); }catch(e){}
+  if (!wordAudio) wordAudio = new Audio();
+  Array.prototype.forEach.call(document.querySelectorAll(".w.word-playing"), function(x){ x.classList.remove("word-playing"); });
+  if (el) el.classList.add("word-playing");
+  wordAudio.onended = wordAudio.onerror = function(){ if (el) el.classList.remove("word-playing"); };
+  wordAudio.src = src;
+  var pr = wordAudio.play();
+  if (pr && pr.catch) pr.catch(function(){
+    if (el) el.classList.remove("word-playing");
+    toast("الكلمة دي مش محفوظة على الجهاز ومحتاجة نت أول مرة");
+  });
+}
+function handleWordTap(e){
+  var w = e.target.closest ? e.target.closest(".w") : null;
+  if (!w) return false;
+  playWord(+w.getAttribute("data-w-surah"), +w.getAttribute("data-w-ayah"), +w.getAttribute("data-w-pos"), w);
+  return true;
+}
 function renderReader(data, ayahNum){
   reader.ayahs = data.ayahs; reader.tafsir = data.tafsir;
-  var basmala = reader.surah === 9 ? "" : '<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+  var basmala = reader.surah === 9 || reader.surah === 1 ? "" : '<div class="basmala">'+basmalaWordsHTML()+'</div>';
   var html = data.ayahs.map(function(a, i){
     var text = i === 0 ? stripBasmala(a.text, reader.surah) : a.text;
-    return '<span class="ayah" data-ayah-idx="'+i+'" id="ayah-'+a.numberInSurah+'">'+esc(text)+
+    return '<span class="ayah" data-ayah-idx="'+i+'" id="ayah-'+a.numberInSurah+'">'+ayahWordsHTML(text, reader.surah, a.numberInSurah)+
       '<span class="ayah-marker">'+arNum(a.numberInSurah)+"</span></span> ";
   }).join("");
   $("reader-body").innerHTML =
     '<div class="card gold-frame mushaf-page">'+basmala+
     '<div class="ayahs" id="ayahs-box" style="font-size:'+state.fontSize+'rem">'+html+"</div></div>"+
-    '<p class="foot-note">اضغط على أي آية عشان تسمعها وتشوف تفسيرها</p>';
+    '<p class="foot-note">اضغط على أي كلمة عشان تسمع نطقها، واضغط على رقم الآية عشان تفسيرها</p>';
   if (ayahNum) selectAyah(ayahNum - 1, true);
 }
 $("reader-back").addEventListener("click", function(){
@@ -1222,6 +1274,7 @@ function setFont(d){
 }
 $("reader-body").addEventListener("click", function(e){
   var el = e.target.closest(".ayah");
+  handleWordTap(e);
   if (el) selectAyah(+el.getAttribute("data-ayah-idx"), false);
 });
 function isAyahFav(surah, num){
@@ -1240,7 +1293,7 @@ function selectAyah(idx, scroll){
   $("ayah-panel").innerHTML =
     '<div class="card ayah-panel">'+
     '<div class="ref">سورة '+esc(surahName(surahNum))+" — الآية "+arNum(a.numberInSurah)+"</div>"+
-    '<div class="txt">'+esc(text)+"</div>"+
+    '<div class="txt">'+ayahWordsHTML(text, surahNum, a.numberInSurah)+"</div>"+
     (t ? '<div class="tafsir"><b>التفسير الميسر:</b> '+esc(t.text)+"</div>" : "")+
     '<div class="actions">'+
     '<button class="btn-emerald" id="ap-play">'+icon("i-play","fill")+"اسمع الآية</button>"+
@@ -1271,6 +1324,7 @@ function selectAyah(idx, scroll){
     if (el) setTimeout(function(){ el.scrollIntoView({ block:"center", behavior:"smooth" }); }, 80);
   }
 }
+$("ayah-panel").addEventListener("click", function(e){ handleWordTap(e); });
 function clearAyahPlaying(){
   Array.prototype.forEach.call(document.querySelectorAll(".ayahs .ayah.playing"), function(el){
     el.classList.remove("playing");
@@ -2265,16 +2319,16 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
      var sn=a.surah.number;
      if(sn!==curSurah){curSurah=sn;
        html+='<div class="juz-surah-h">سورة '+esc(surahName(sn))+'</div>';
-       if(a.numberInSurah===1&&sn!==9)html+='<div class="basmala">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>';
+       if(a.numberInSurah===1&&sn!==9)html+='<div class="basmala">'+basmalaWordsHTML()+'</div>';
      }
      var text=a.numberInSurah===1?stripBasmala(a.text,sn):a.text;
-     html+='<span class="ayah" data-ayah-idx="'+i+'" id="ayah-'+sn+'-'+a.numberInSurah+'">'+esc(text)+
+     html+='<span class="ayah" data-ayah-idx="'+i+'" id="ayah-'+sn+'-'+a.numberInSurah+'">'+ayahWordsHTML(text,sn,a.numberInSurah)+
        '<span class="ayah-marker">'+arN(a.numberInSurah)+'</span></span> ';
    });
    document.getElementById("reader-body").innerHTML=
     '<div class="card gold-frame mushaf-page"><div class="ayahs" id="ayahs-box" style="font-size:'+
     ((typeof state!=="undefined"&&state.fontSize)||1.85)+'rem">'+html+'</div></div>'+
-    '<p class="foot-note">اضغط على أي آية عشان تسمعها وتشوف تفسيرها — ولما تخلص الجزء دوس «خلصت الجزء ✓»</p>';
+    '<p class="foot-note">اضغط على أي كلمة عشان تسمع نطقها، واضغط على رقم الآية عشان تفسيرها — ولما تخلص الجزء دوس «خلصت الجزء ✓»</p>';
  }
  function openJuz(n){
    juzMode=n;
@@ -2353,7 +2407,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=19, APP_VERSION_NAME="1.18";
+ var APP_VERSION_CODE=20, APP_VERSION_NAME="1.19";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

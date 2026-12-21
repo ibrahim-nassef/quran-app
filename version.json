@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 19,
-  "latestVersionName": "1.18",
+  "latestVersionCode": 20,
+  "latestVersionName": "1.19",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "التطبيق بقى يشتغل كله من غير نت: الأذان والمواقيت والمصحف والتفسير والأحاديث. حدّث واستمتع.",
+  "message": "جديد: اضغط على أي كلمة في الآية واسمع نطقها لوحدها. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
