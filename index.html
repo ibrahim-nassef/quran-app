@@ -499,7 +499,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.19</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.17</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -2625,6 +2625,16 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
  }
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix);else fix();
  setTimeout(fix,600);
+})();
+</script>
+<script>
+/* عدّاد تحميلات التطبيق (من 2026-12-22) — بيعدّ كل ضغطة على زر تحميل الـAPK */
+(function(){
+ var dl=document.getElementById("app-download");
+ if(!dl)return;
+ dl.addEventListener("click",function(){
+  try{fetch("https://abacus.jasoncameron.dev/hit/qurani-rafiqi-ibrahim-nassef/apk-downloads",{keepalive:true,mode:"cors"}).catch(function(){});}catch(e){}
+ });
 })();
 </script>
 </body>
