@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 21,
-  "latestVersionName": "1.20",
+  "latestVersionCode": 22,
+  "latestVersionName": "1.21",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "جديد: السورة بتكمل والشاشة مقفولة مع إشعار تحكم، تنبيه كل نص ساعة بالتبادل (صلّي على محمد / أستغفر الله)، وزر تحميل التلاوة كلها للتشغيل من غير نت. حدّث واستمتع.",
+  "message": "جديد: التلاوة بتتحمّل لوحدها أول ما تفتح التطبيق بنت (حوالي 862 ميجا، يُفضّل واي فاي) وبعدها تشتغل من غير نت خالص. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
