@@ -513,7 +513,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.24</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.25</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1190,24 +1190,25 @@ if(nativePlayer){ setInterval(syncNativePlayer, 700); setTimeout(syncNativePlaye
   }
   function render(){
     var st=null;
-    try{ st=JSON.parse(AndroidAdhan.downloadState()); }catch(e){}
+    try{ st=JSON.parse(AndroidAdhan.downloadStateFor ? AndroidAdhan.downloadStateFor(reciter().base) : AndroidAdhan.downloadState()); }catch(e){}
     if(!st) return;
     $("dl-bar").style.width=Math.round(st.done/114*100)+"%";
     if(st.running){
-      $("dl-status").textContent="بيتحمّل… "+st.done+" من 114 سورة"
+      $("dl-status").textContent="بيتحمّل: "+reciter().name+"… "+st.done+" من 114"
         +(st.metered?" ⚠️ على بيانات الموبايل":"");
       startBtn.hidden=true; stopBtn.hidden=false;
     } else {
       stopBtn.hidden=true; startBtn.hidden=false;
-      if(st.done>=114){ $("dl-status").textContent="التلاوة كلها محمّلة ✓ تشتغل من غير نت"; startBtn.hidden=true; }
+      if(st.done>=114){ $("dl-status").textContent=reciter().name+" محمّل كله ✓ يشتغل من غير نت"; startBtn.hidden=true; }
       else if(st.message) $("dl-status").textContent=st.message+" ("+st.done+" من 114)";
       else if(st.userStopped){ $("dl-status").textContent="التحميل واقف ("+st.done+" من 114)"; startBtn.textContent="كمّل تحميل التلاوة"; }
       else if(st.done>0){ $("dl-status").textContent="اتحمل "+st.done+" من 114 سورة"; startBtn.textContent="كمّل تحميل التلاوة دلوقتي"; }
-      else $("dl-status").textContent="هيتحمّل لوحده أول ما يبقى فيه نت";
+      else $("dl-status").textContent="هيتحمّل لوحده في الخلفية";
     }
   }
   startBtn.addEventListener("click",function(){
-    try{ AndroidAdhan.startDownloadAll(); }catch(e){}
+    try{ if(AndroidAdhan.startDownloadReciter) AndroidAdhan.startDownloadReciter(reciter().base, reciter().name);
+         else AndroidAdhan.startDownloadAll(); }catch(e){}
     toast("بدأ تحميل التلاوة في الخلفية ⬇️");
     setTimeout(render,400);
   });
@@ -1486,6 +1487,9 @@ $("reciter-chips").addEventListener("click", function(e){
   state.reciterId = b.getAttribute("data-reciter");
   renderReciters();
   toast("القارئ: " + reciter().name);
+  /* v1.25: الشيخ المختار ينزّل سوره كلها لوحده في الخلفية */
+  try{ if(window.AndroidAdhan && AndroidAdhan.startDownloadReciter)
+    AndroidAdhan.startDownloadReciter(reciter().base, reciter().name); }catch(e){}
 });
 function renderListenList(filter){
   var q = normAr(filter || "");
@@ -2536,7 +2540,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=25, APP_VERSION_NAME="1.24";
+ var APP_VERSION_CODE=26, APP_VERSION_NAME="1.25";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

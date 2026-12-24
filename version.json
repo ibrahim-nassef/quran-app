@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 25,
-  "latestVersionName": "1.24",
+  "latestVersionCode": 26,
+  "latestVersionName": "1.25",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "جديد: كادر التلاوة في قسم الاستماع بقى مختصر وواضح. حدّث واستمتع.",
+  "message": "جديد: اختر أي شيخ وسوره كلها هتنزّل لوحدها في الخلفية وتشتغل من غير نت. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
