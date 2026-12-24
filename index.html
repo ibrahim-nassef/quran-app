@@ -205,14 +205,17 @@ nav.tabbar button.active .ic{stroke:var(--gold)}
   background:var(--accent);color:var(--on-accent);border-radius:18px;box-shadow:var(--shadow-lift);
   padding:12px 16px;display:none}
 #player.on{display:block}
-#player .prow{display:flex;align-items:center;gap:12px}
+#player .prow{display:flex;align-items:center;gap:8px}
+#player .pcontrols{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:2px}
 #player .pttl{flex:1;min-width:0}
 #player .pttl .t{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #player .pttl .s{font-size:.82rem;opacity:.8}
-#player .pbtn{width:58px;height:58px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+#player .pbtn{width:64px;height:64px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
   background-image:linear-gradient(160deg,var(--gold-bright),var(--gold));color:#2a1f05}
-#player .pbtn .ic{width:30px;height:30px}
-#player .sbtn{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent)}
+#player .pbtn .ic{width:34px;height:34px}
+#player .sbtn{width:52px;height:52px;flex:none;display:flex;align-items:center;justify-content:center;color:var(--on-accent);border-radius:50%}
+#player .sbtn .ic{width:30px;height:30px}
+#player .sbtn:active{background:rgba(255,255,255,.18)}
 #player input[type=range]{width:100%;accent-color:var(--gold-bright);min-height:28px}
 #player .times{display:flex;justify-content:space-between;font-size:.78rem;opacity:.85;direction:ltr}
 /* hadith */
@@ -510,7 +513,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.21</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.22</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -553,7 +556,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
   <p style="color:var(--dim);line-height:1.9;margin:4px 0 12px">أي سورة تسمعها مرة بتتحفظ على جهازك وتشتغل بعد كده من غير نت ✓</p>
   <div class="card gold-frame" id="dl-card" style="margin-bottom:16px">
     <b>⬇️ التلاوة بتتحمّل لوحدها للتشغيل من غير نت</b>
-    <p style="color:var(--dim);line-height:1.9;margin:6px 0">أول ما تفتح التطبيق وفيه نت، سور العفاسي الـ114 بتتحمّل لوحدها في الخلفية من غير ما تدوس حاجة، حجمها حوالي <b>862 ميجا</b> مرة واحدة — خلي بالك هتستهلك من باقة النت لو مش على واي فاي. بعدها التلاوة تشتغل من غير نت خالص، وتقدر توقف التحميل في أي وقت وتكمل بعدين من مكان ما وقفت.</p>
+    <p style="color:var(--dim);line-height:1.9;margin:6px 0">أول ما تفتح التطبيق وفيه نت، سور العفاسي الـ114 بتتحمّل لوحدها في الخلفية بسرعة (6 سور في نفس الوقت) من غير ما تدوس حاجة، حجمها حوالي <b>862 ميجا</b> مرة واحدة — خلي بالك هتستهلك من باقة النت لو مش على واي فاي. بعدها التلاوة تشتغل من غير نت خالص، وتقدر توقف التحميل في أي وقت وتكمل بعدين من مكان ما وقفت.</p>
     <div id="dl-status" style="font-weight:700;margin:6px 0"></div>
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:999px;height:14px;overflow:hidden;margin:8px 0"><div id="dl-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .4s"></div></div>
     <button class="btn-gold" id="dl-start">حمّل التلاوة كلها</button>
@@ -646,11 +649,13 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
 
 <div id="player" role="region" aria-label="مشغل الصوت">
   <div class="prow">
-    <button class="pbtn" id="player-toggle" aria-label="تشغيل أو إيقاف"><svg class="ic fill" id="player-toggle-ic"><use href="#i-pause"/></svg></button>
     <div class="pttl"><div class="t" id="player-title"></div><div class="s" id="player-sub"></div></div>
-    <button class="sbtn" id="player-prev" aria-label="السابق"><svg class="ic fill"><use href="#i-prev"/></svg></button>
-    <button class="sbtn" id="player-next" aria-label="التالي"><svg class="ic fill"><use href="#i-next"/></svg></button>
     <button class="sbtn" id="player-close" aria-label="إغلاق المشغل"><svg class="ic"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="pcontrols">
+    <button class="sbtn" id="player-prev" aria-label="السابق"><svg class="ic fill"><use href="#i-prev"/></svg></button>
+    <button class="pbtn" id="player-toggle" aria-label="تشغيل أو إيقاف"><svg class="ic fill" id="player-toggle-ic"><use href="#i-pause"/></svg></button>
+    <button class="sbtn" id="player-next" aria-label="التالي"><svg class="ic fill"><use href="#i-next"/></svg></button>
   </div>
   <input type="range" id="player-seek" min="0" max="100" value="0" aria-label="تقدم التشغيل" />
   <div class="times"><span id="player-cur">0:00</span><span id="player-dur">0:00</span></div>
@@ -2532,7 +2537,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=22, APP_VERSION_NAME="1.21";
+ var APP_VERSION_CODE=23, APP_VERSION_NAME="1.22";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}

@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 22,
-  "latestVersionName": "1.21",
+  "latestVersionCode": 23,
+  "latestVersionName": "1.22",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "جديد: التلاوة بتتحمّل لوحدها أول ما تفتح التطبيق بنت (حوالي 862 ميجا، يُفضّل واي فاي) وبعدها تشتغل من غير نت خالص. حدّث واستمتع.",
+  "message": "جديد: تحميل التلاوة بقى أسرع بكتير (6 سور بتتحمّل في نفس الوقت)، وزرار التشغيل بقى في النص بين السابق والتالي وأزرارهم أكبر وأوضح. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
