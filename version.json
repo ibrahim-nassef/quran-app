@@ -1,9 +1,9 @@
 {
-  "latestVersionCode": 24,
-  "latestVersionName": "1.23",
+  "latestVersionCode": 25,
+  "latestVersionName": "1.24",
   "minSupportedVersionCode": 8,
   "forceUpdate": false,
-  "message": "جديد: السورة بتشتغل على طول حتى والتلاوة بتتحمّل في الخلفية، والتحميل بيهدى لوحده أثناء السماع عشان ما يقطّعش عليك. حدّث واستمتع.",
+  "message": "جديد: كادر التلاوة في قسم الاستماع بقى مختصر وواضح. حدّث واستمتع.",
   "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
   "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
 }
