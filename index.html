@@ -513,7 +513,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.22</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.23</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -1146,7 +1146,7 @@ function playSurahAudio(n, rec){
     try{ audio.pause(); }catch(e){}
     playCtx = { kind:"surah", surah:n, reciter:rec };
     nativeState = { playing:true, buffering:true, surah:n, pos:0, dur:0 };
-    showPlayer("سورة " + surahName(n), rec.name + " — جاري التحميل…", true);
+    showPlayer("سورة " + surahName(n), rec.name + " — بيشتغل على طول…", true);
     updateToggle();
     try{ AndroidAdhan.playSurahNative(n, rec.base, rec.name); }
     catch(e){ toast("الصوت ده مش محفوظ على الجهاز ومحتاج نت أول مرة"); }
@@ -1172,7 +1172,7 @@ function syncNativePlayer(){
     playCtx={ kind:"surah", surah:st.surah, reciter:rec };
   }
   playCtx.surah=st.surah;
-  showPlayer(st.title, st.reciter + (st.buffering?" — جاري التحميل…":""), true);
+  showPlayer(st.title, st.reciter + (st.buffering?" — بيشتغل على طول…":""), true);
   if(st.dur>0) $("player-seek").value=Math.round(st.pos/st.dur*100);
   $("player-cur").textContent=fmtTime(st.pos/1000);
   $("player-dur").textContent=fmtTime(st.dur/1000);
@@ -2537,7 +2537,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=23, APP_VERSION_NAME="1.22";
+ var APP_VERSION_CODE=24, APP_VERSION_NAME="1.23";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
