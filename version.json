@@ -1,9 +1,1 @@
-{
-  "latestVersionCode": 26,
-  "latestVersionName": "1.25",
-  "minSupportedVersionCode": 8,
-  "forceUpdate": false,
-  "message": "جديد: اختر أي شيخ وسوره كلها هتنزّل لوحدها في الخلفية وتشتغل من غير نت. حدّث واستمتع.",
-  "playUrl": "https://play.google.com/store/apps/details?id=com.ibrahim.quran",
-  "apkUrl": "https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk"
-}
+{"apkUrl":"https://github.com/ibrahim-nassef/quran-app/raw/main/quran-app.apk","forceUpdate":false,"latestVersionCode":27,"latestVersionName":"1.26","message":"جديد: تلاوة العفاسي بس هي اللي بتنزّل لوحدها أول ما تفتح، وباقي الشيوخ تشغيل على طول. حدّث واستمتع.","minSupportedVersionCode":8,"playUrl":"https://play.google.com/store/apps/details?id=com.ibrahim.quran"}
