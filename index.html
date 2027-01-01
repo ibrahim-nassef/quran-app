@@ -513,7 +513,7 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
     <div class="about-name">قرآني رفيقي</div>
     <p class="about-dev">تطوير: إبراهيم ناصف</p>
     <p class="about-greet">صدقة جارية عني وعن والديّ ومن أحب، لا تنسونا من صالح دعائكم 🤲</p>
-    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.27</p>
+    <p class="about-dev" style="color:var(--dim);font-weight:400">الإصدار 1.28</p>
     <button class="btn-gold" id="qr-check-update" style="margin-top:10px">التحقق من وجود تحديث</button>
   </div>
 
@@ -553,9 +553,13 @@ body::before{background:linear-gradient(var(--overlay),var(--overlay)),url("bg.j
 <!-- الاستماع -->
 <section class="view" id="view-listen">
   <h1 class="page-title">الاستماع للقرآن</h1>
-  <p style="color:var(--dim);line-height:1.9;margin:4px 0 12px">أي سورة تسمعها مرة بتتحفظ على جهازك وتشتغل بعد كده من غير نت ✓</p>
+  <p style="color:var(--dim);line-height:1.9;margin:4px 0 12px">اختار: تشغيل بالنت على طول، أو تحميل التلاوة للاستماع من غير نت.</p>
   <div class="card gold-frame" id="dl-card" style="margin-bottom:16px">
-    <b>⬇️ التلاوة من غير نت</b>
+    <b>طريقة تشغيل القرآن</b>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px">
+      <button class="btn-gold" id="mode-online" type="button">🌐 تشغيل بالنت من غير تحميل</button>
+      <button class="btn-soft" id="mode-download" type="button">⬇️ تحميل للاستماع من غير نت</button>
+    </div>
     <div id="dl-status" style="font-weight:700;margin:6px 0"></div>
     <div style="background:var(--surface);border:1px solid var(--border);border-radius:999px;height:14px;overflow:hidden;margin:8px 0"><div id="dl-bar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--gold),var(--gold-bright));transition:width .4s"></div></div>
     <button class="btn-gold" id="dl-start">حمّل التلاوة كلها</button>
@@ -1044,6 +1048,8 @@ function loadHadithOfDay(){
 "use strict";
 /* ---------- المشغل ---------- */
 var audio = $("audio");
+var playbackMode = "online";
+try{ playbackMode = localStorage.getItem("playbackMode") || "online"; }catch(e){}
 var playCtx = null; /* {kind:'surah'|'ayahs'|'single', surah, reciter, ayahs, idx} */
 function fmtTime(s){
   if (!isFinite(s) || s<0) s = 0;
@@ -1069,7 +1075,7 @@ function playAudio(src, title, sub, ctx){
     if(window.AndroidAdhan && AndroidAdhan.audioPath && /^https:/.test(src)){
       var local = AndroidAdhan.audioPath(src);
       if(local){ src = local; sub = (sub||"") + " • محفوظ على الجهاز ✓"; }
-      else if(AndroidAdhan.cacheAudio){ AndroidAdhan.cacheAudio(src); }
+      else if(playbackMode==="download" && AndroidAdhan.cacheAudio){ AndroidAdhan.cacheAudio(src); }
     }
   }catch(e){}
   audio.src = src;
@@ -1180,42 +1186,71 @@ function syncNativePlayer(){
 }
 if(nativePlayer){ setInterval(syncNativePlayer, 700); setTimeout(syncNativePlayer, 600); }
 
-/* v1.21: تلاوة العفاسي بس بتتحمّل لوحدها أول ما التطبيق يفتح بنت */
+/* v1.27: التحميل اختيار المستخدم — الأساسي تشغيل بالنت من غير أي تحميل
+   في الخلفية (التحميل التلقائي كان بيزحم النت ويعطّل التشغيل). */
 (function(){
   var startBtn=$("dl-start"), stopBtn=$("dl-stop");
-  if(!startBtn) return;
+  var onlineBtn=$("mode-online"), downloadBtn=$("mode-download");
+  if(!startBtn || !onlineBtn || !downloadBtn) return;
+  var nativeMode = !!(window.AndroidAdhan && AndroidAdhan.setPlaybackMode);
+  function paintMode(){
+    onlineBtn.className = playbackMode==="online" ? "btn-gold" : "btn-soft";
+    downloadBtn.className = playbackMode==="download" ? "btn-gold" : "btn-soft";
+    onlineBtn.textContent = (playbackMode==="online"?"✓ ":"")+"🌐 تشغيل بالنت من غير تحميل";
+    downloadBtn.textContent = (playbackMode==="download"?"✓ ":"")+"⬇️ تحميل للاستماع من غير نت";
+  }
+  function setMode(mode){
+    playbackMode=mode;
+    try{ localStorage.setItem("playbackMode",mode); }catch(e){}
+    if(nativeMode){ try{ AndroidAdhan.setPlaybackMode(mode); }catch(e){} }
+    else if(mode==="download" && window.AndroidAdhan && AndroidAdhan.startDownloadAll){
+      try{ AndroidAdhan.startDownloadAll(); }catch(e){}
+    } else if(mode==="online" && window.AndroidAdhan && AndroidAdhan.stopDownloadAll){
+      try{ AndroidAdhan.stopDownloadAll(); }catch(e){}
+    }
+    paintMode(); setTimeout(render,500);
+  }
+  onlineBtn.addEventListener("click",function(){
+    setMode("online"); toast("التشغيل بالنت شغال — وقفنا التحميل ✓");
+  });
+  downloadBtn.addEventListener("click",function(){
+    setMode("download"); toast("بدأ تحميل التلاوة للاستماع من غير نت ⬇️");
+  });
   if(!(window.AndroidAdhan && AndroidAdhan.startDownloadAll)){
-    $("dl-status").textContent="التحميل الكامل متاح داخل التطبيق المثبّت على التليفون.";
-    startBtn.hidden=true; return;
+    $("dl-status").textContent="التشغيل بالنت شغال على طول. التحميل الكامل متاح داخل التطبيق المثبّت على التليفون.";
+    startBtn.hidden=true; stopBtn.hidden=true; paintMode(); return;
   }
   function render(){
     var st=null;
     try{ st=JSON.parse(AndroidAdhan.downloadState()); }catch(e){}
     if(!st) return;
+    if(st.mode){ playbackMode=st.mode; try{localStorage.setItem("playbackMode",st.mode);}catch(e){} }
+    paintMode();
     $("dl-bar").style.width=Math.round(st.done/114*100)+"%";
     if(st.running){
       $("dl-status").textContent="بيتحمّل… "+st.done+" من 114 سورة"
         +(st.metered?" ⚠️ على بيانات الموبايل":"");
       startBtn.hidden=true; stopBtn.hidden=false;
     } else {
-      stopBtn.hidden=true; startBtn.hidden=false;
+      stopBtn.hidden=true;
       if(st.done>=114){ $("dl-status").textContent="التلاوة كلها محمّلة ✓ تشتغل من غير نت"; startBtn.hidden=true; }
-      else if(st.message) $("dl-status").textContent=st.message+" ("+st.done+" من 114)";
-      else if(st.userStopped){ $("dl-status").textContent="التحميل واقف ("+st.done+" من 114)"; startBtn.textContent="كمّل تحميل التلاوة"; }
-      else if(st.done>0){ $("dl-status").textContent="اتحمل "+st.done+" من 114 سورة"; startBtn.textContent="كمّل تحميل التلاوة دلوقتي"; }
-      else $("dl-status").textContent="هيتحمّل لوحده في الخلفية";
+      else if(playbackMode==="online"){
+        startBtn.hidden=true;
+        $("dl-status").textContent="🌐 التشغيل بالنت شغال — مفيش تحميل في الخلفية"
+          +(st.done>0?" (محمّل عندك "+st.done+" من 114 سورة)":"");
+      } else {
+        startBtn.hidden=false;
+        if(st.message) $("dl-status").textContent=st.message+" ("+st.done+" من 114)";
+        else if(st.done>0){ $("dl-status").textContent="اتحمل "+st.done+" من 114 سورة"; startBtn.textContent="كمّل تحميل التلاوة"; }
+        else $("dl-status").textContent="اضغط تحميل عشان التلاوة تشتغل من غير نت";
+      }
     }
   }
-  startBtn.addEventListener("click",function(){
-    try{ AndroidAdhan.startDownloadAll(); }catch(e){}
-    toast("بدأ تحميل التلاوة في الخلفية ⬇️");
-    setTimeout(render,400);
-  });
+  startBtn.addEventListener("click",function(){ setMode("download"); });
   stopBtn.addEventListener("click",function(){
-    try{ AndroidAdhan.stopDownloadAll(); }catch(e){}
-    setTimeout(render,600);
+    setMode("online"); toast("وقفنا التحميل — التشغيل بالنت شغال ✓");
   });
-  render(); setInterval(render,2000);
+  paintMode(); render(); setInterval(render,2000);
 })();
 
 /* ---------- المصحف ---------- */
@@ -1349,7 +1384,7 @@ function playWord(surahNum, ayahNum, pos, el){
     if (window.AndroidAdhan && AndroidAdhan.audioPath){
       var local = AndroidAdhan.audioPath(src);
       if (local) src = local;
-      else if (AndroidAdhan.cacheAudio) AndroidAdhan.cacheAudio(src);
+      else if (playbackMode==="download" && AndroidAdhan.cacheAudio) AndroidAdhan.cacheAudio(src);
     }
   }catch(e){}
   try{ if (!audio.paused) audio.pause(); }catch(e){}
@@ -1486,7 +1521,7 @@ $("reciter-chips").addEventListener("click", function(e){
   state.reciterId = b.getAttribute("data-reciter");
   renderReciters();
   toast("القارئ: " + reciter().name);
-  /* v1.26: اختيار شيخ تاني ما بيحمّلش سوره كلها — تشغيل فوري وكاش للسورة المشغّلة بس */
+  /* v1.26: اختيار شيخ تاني ما بيحمّلش سوره كلها — تشغيل فوري بالنت، والتحميل باختيار المستخدم بس */
 });
 function renderListenList(filter){
   var q = normAr(filter || "");
@@ -2123,16 +2158,17 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
   ozcan:{name:"حافظ مصطفى أوزجان (تركيا)",url:"https://cdn.aladhan.com/audio/adhans/a2.mp3"},
   zahrani:{name:"منصور الزهراني",url:"https://cdn.aladhan.com/audio/adhans/a11-mansour-al-zahrani.mp3"}};
  var saveCfgLater=false;
- var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:30,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00"});
+ var cfg=jget("qr-reminders",{adhan:true,muezzin:"alafasy",salawat:true,salawatMin:30,adhkar:true,adhkarMorning:"07:00",adhkarEvening:"17:00",quranReminder:true,quranReminderTime:"20:00"});
  /* Validate saved settings so a stale/corrupt value can never break playback */
  if(!cfg||typeof cfg!=="object")cfg={};
- cfg.adhan=cfg.adhan!==false; cfg.salawat=cfg.salawat!==false; cfg.adhkar=cfg.adhkar!==false;
+ cfg.adhan=cfg.adhan!==false; cfg.salawat=cfg.salawat!==false; cfg.adhkar=cfg.adhkar!==false; cfg.quranReminder=cfg.quranReminder!==false;
  if(!MUEZZINS[cfg.muezzin])cfg.muezzin="alafasy";
  cfg.salawatMin=+cfg.salawatMin; if(!(cfg.salawatMin>=5))cfg.salawatMin=30;
  /* v1.13 one-time: voice "صلّي على محمد" every 30 minutes by default */
  if(!ls("qr-salawat30-v13")){cfg.salawatMin=30;ls("qr-salawat30-v13","1");saveCfgLater=true;}
  if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarMorning||""))cfg.adhkarMorning="07:00";
  if(!/^\d{1,2}:\d{2}$/.test(cfg.adhkarEvening||""))cfg.adhkarEvening="17:00";
+ if(!/^\d{1,2}:\d{2}$/.test(cfg.quranReminderTime||""))cfg.quranReminderTime="20:00";
  function saveCfg(){ls("qr-reminders",JSON.stringify(cfg))}
  if(typeof saveCfgLater!=="undefined"&&saveCfgLater)saveCfg();
  var native=!!window.AndroidAdhan;
@@ -2158,6 +2194,11 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
      if(d<Date.now())d.setDate(d.getDate()+1);
      var delay=d-Date.now();if(delay<2147483647)webTimers.push(setTimeout(function(){
        notify("وقت "+x[0]+" 🌅","اقرأ "+x[0]+" — حصّن نفسك");scheduleWeb(jget("qr-prayer-times",[]));},delay));});}
+   if(cfg.quranReminder){var qhm=cfg.quranReminderTime.split(":"),qd=new Date();
+     qd.setHours(+qhm[0],+qhm[1],0,0); if(qd<Date.now())qd.setDate(qd.getDate()+1);
+     var qdelay=qd-Date.now(); if(qdelay<2147483647)webTimers.push(setTimeout(function(){
+       notify("📖 وقت القرآن يا بطل","افتح قرآني رفيقي واقرأ وردك من القرآن، ولو صفحة واحدة");
+       scheduleWeb(jget("qr-prayer-times",[]));},qdelay));}
    if(cfg.salawat){var iv=cfg.salawatMin*60000;
      var tick=function(){
        var ist=ls("qr-phrase-istighfar")==="1"; ls("qr-phrase-istighfar",ist?"0":"1");
@@ -2180,6 +2221,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
      try{AndroidAdhan.setAdhan(cfg.adhan,cfg.muezzin,JSON.stringify(times||jget("qr-prayer-times",[])))}catch(e){}
      try{AndroidAdhan.setSalawat(cfg.salawat,cfg.salawatMin)}catch(e){}
      try{AndroidAdhan.setAdhkar(cfg.adhkar,cfg.adhkarMorning,cfg.adhkarEvening)}catch(e){}
+     try{AndroidAdhan.setQuranReminder(cfg.quranReminder,cfg.quranReminderTime)}catch(e){}
    } else scheduleWeb(times||jget("qr-prayer-times",[]));
  }
  function fetchWeekTimes(){
@@ -2222,8 +2264,13 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    '<label class="switch"><input type="checkbox" id="rem-adhkar"><span></span></label></div>'+
   '<div class="rem-row"><span>الصباح</span><input type="time" id="rem-adhkar-am" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700">'+
    '<span>المساء</span><input type="time" id="rem-adhkar-pm" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700"></div>'+
+  '<div class="rem-row"><div><b>إشعار تذكير بقراءة القرآن 📖</b><div style="color:var(--dim);font-size:.9rem">كل يوم في المعاد اللي تختاره + سورة الكهف يوم الجمعة ١٠ الصبح</div></div>'+
+   '<label class="switch"><input type="checkbox" id="rem-quran"><span></span></label></div>'+
+  '<div class="rem-row"><span>معاد التذكير اليومي</span><span><input type="time" id="rem-quran-time" style="padding:8px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-weight:700"> <button class="btn-gold" id="rem-quran-test">تجربة الإشعار</button></span></div>'+
+  (native?'<div class="rem-row" id="rem-status" style="display:none"><span id="rem-status-txt" style="color:#e5484d;font-weight:800"></span></div>':"")+
   (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لازم توافق على إذن الإشعارات عشان التذكيرات توصلك</span><button class="btn-gold" id="rem-perm">تفعيل الإشعارات</button></div>':"")+
-  (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لو الأذان اتأخر، فعّل «المنبهات الدقيقة» من إعدادات أندرويد</span><button class="btn-gold" id="rem-exact">فتح الإعداد</button></div>':"");
+  (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">لو الأذان اتأخر، فعّل «المنبهات الدقيقة» من إعدادات أندرويد</span><button class="btn-gold" id="rem-exact">فتح الإعداد</button></div>':"")+
+  (native?'<div class="rem-row"><span style="color:var(--dim);font-size:.9rem">عشان الأذان والتذكيرات ما تتأخرش، اسمح للتطبيق يشتغل من غير قيود البطارية</span><button class="btn-gold" id="rem-battery">إلغاء قيود البطارية</button></div>':"");
  var holder=document.createElement("div");holder.id="rem-holder";holder.hidden=true;
  document.body.appendChild(holder);
  var adhanBody=document.getElementById("adhan-body");
@@ -2234,7 +2281,9 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    document.getElementById("rem-freq").value=String(cfg.salawatMin);
    document.getElementById("rem-adhkar").checked=cfg.adhkar;
    document.getElementById("rem-adhkar-am").value=cfg.adhkarMorning;
-   document.getElementById("rem-adhkar-pm").value=cfg.adhkarEvening;}
+   document.getElementById("rem-adhkar-pm").value=cfg.adhkarEvening;
+   document.getElementById("rem-quran").checked=cfg.quranReminder;
+   document.getElementById("rem-quran-time").value=cfg.quranReminderTime;}
  syncUI();
  document.getElementById("rem-adhan").onchange=function(){cfg.adhan=this.checked;
    if(this.checked&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
@@ -2264,10 +2313,36 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    toast(cfg.adhkar?"تذكير الأذكار اتفعّل 🌅":"تذكير الأذكار اتقفل");};
  document.getElementById("rem-adhkar-am").onchange=function(){cfg.adhkarMorning=this.value||"07:00";applyReminders();};
  document.getElementById("rem-adhkar-pm").onchange=function(){cfg.adhkarEvening=this.value||"17:00";applyReminders();};
+ document.getElementById("rem-quran").onchange=function(){cfg.quranReminder=this.checked;
+   if(this.checked&&window.Notification&&Notification.permission==="default")Notification.requestPermission();
+   applyReminders();toast(cfg.quranReminder?"تذكير قراءة القرآن اتفعّل 📖":"التذكير اتقفل");};
+ document.getElementById("rem-quran-time").onchange=function(){cfg.quranReminderTime=this.value||"20:00";applyReminders();};
+ document.getElementById("rem-quran-test").onclick=function(){
+   if(native&&AndroidAdhan.testQuranReminder){try{AndroidAdhan.testQuranReminder();toast("بعتنا إشعار تجريبي 📖");return}catch(e){}}
+   notify("📖 وقت القرآن يا بطل","افتح قرآني رفيقي واقرأ وردك من القرآن، ولو صفحة واحدة");};
  var perm=document.getElementById("rem-perm");
  if(perm)perm.onclick=function(){try{AndroidAdhan.requestNotifications()}catch(e){}};
  var ex=document.getElementById("rem-exact");
  if(ex)ex.onclick=function(){try{AndroidAdhan.openExactAlarmSettings()}catch(e){}};
+ var bat=document.getElementById("rem-battery");
+ if(bat)bat.onclick=function(){try{AndroidAdhan.openBatterySettings()}catch(e){}};
+ // v1.29: warn clearly when a permission that can silence the adhan is off.
+ function refreshStatus(){
+   if(!native||!AndroidAdhan.status)return;
+   try{
+     var st=JSON.parse(AndroidAdhan.status()),missing=[];
+     if(!st.notifications)missing.push("الإشعارات مقفولة");
+     if(st.exact===false)missing.push("المنبهات الدقيقة مقفولة");
+     if(!st.battery)missing.push("قيود البطارية شغالة على التطبيق");
+     var row=document.getElementById("rem-status"),txt=document.getElementById("rem-status-txt");
+     if(row&&txt){
+       if(missing.length){txt.textContent="⚠️ الأذان ممكن ما يأذّنش: "+missing.join(" + ")+" — فعّلهم من الأزرار اللي تحت";row.style.display="";}
+       else row.style.display="none";
+     }
+   }catch(e){}
+ }
+ refreshStatus();
+ document.addEventListener("visibilitychange",function(){if(!document.hidden)refreshStatus();});
  // refresh times when city changes
  var cs=document.getElementById("city-select");
  if(cs)cs.addEventListener("change",function(){setTimeout(fetchWeekTimes,300)});
@@ -2537,7 +2612,7 @@ setTimeout(function(){ loadPrayer(); loadVerseOfDay(); loadHadithOfDay(); }, 400
    (latestVersionCode أكبر من الحالي). الإجباري: ارفع
    minSupportedVersionCode فوق إصدار المستخدم أو forceUpdate:true */
 (function(){
- var APP_VERSION_CODE=27, APP_VERSION_NAME="1.26";
+ var APP_VERSION_CODE=29, APP_VERSION_NAME="1.28";
  var VERSION_URL="https://ibrahim-nassef.github.io/quran-app/version.json";
  var inApp=!!(window.AndroidAdhan&&window.AndroidAdhan.openUrl);
  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
